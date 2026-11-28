@@ -1,6 +1,6 @@
 // Rakam Tanima - service worker (7_uygulama_olustur.py uretir, elle degistirilmez)
 // Uygulamanin internetsiz acilabilmesi icin sayfa, simgeler ve onnxruntime-web dosyalari onbellege alinir.
-var SURUM = "071a3f37e28b";
+var SURUM = "7c970724d3f8";
 var SAYFA = "rakam-sayfa-" + SURUM;              // sayfa her degistiginde yeni onbellek
 var ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 var ORT_ONBELLEK = "rakam-ort-1.20.1";           // onnxruntime-web surumu degismedikce yeniden indirilmez
@@ -9,7 +9,10 @@ var SAYFA_DOSYALARI = ["./", "manifest.webmanifest", "simgeler/simge-192.png", "
 var ORT_DOSYALARI = ["ort.wasm.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(SAYFA).then(function (c) { return c.addAll(SAYFA_DOSYALARI); }).then(function () {
+  // cache: "reload": tarayicinin HTTP onbellegindeki eski kopya degil, sunucudaki son surum alinir
+  e.waitUntil(caches.open(SAYFA).then(function (c) {
+    return c.addAll(SAYFA_DOSYALARI.map(function (d) { return new Request(d, { cache: "reload" }); }));
+  }).then(function () {
     // onnxruntime-web indirilemezse kurulum yine tamamlanir: uygulama yedek hesaplayiciyla calisir
     return caches.open(ORT_ONBELLEK).then(function (c) {
       return Promise.all(ORT_DOSYALARI.map(function (d) {
@@ -34,7 +37,8 @@ function agdanSonraOnbellek(istek, anahtar) {   // once internet (guncel surum),
     var bitti = false, zaman = setTimeout(function () {
       caches.match(anahtar).then(function (r) { if (r && !bitti) { bitti = true; coz(r); } });
     }, 4000);
-    fetch(istek).then(function (r) {
+    // GitHub Pages sayfayi 10 dakika onbellekte tuttugu icin tarayicinin onbellegi atlanir (guncelleme hemen gelir)
+    fetch(istek.url, { cache: "no-cache", credentials: "same-origin" }).then(function (r) {
       if (r.ok) { var k = r.clone(); caches.open(SAYFA).then(function (c) { c.put(anahtar, k); }); }
       if (!bitti) { bitti = true; clearTimeout(zaman); coz(r); }
     }).catch(function () {

@@ -1,0 +1,10 @@
+﻿veri_kumesi,model,dogruluk_%,ga95_alt,ga95_ust,tohum_en_dusuk,tohum_en_yuksek
+MNIST test,MLP,97.52,97.25,97.78,97.33,97.73
+MNIST test,LeNet-5 benzeri CNN,98.98,98.82,99.12,98.87,99.1
+MNIST test,Derin CNN,99.32,99.19,99.45,99.27,99.38
+Dokunmatik test,MLP,94.27,93.65,94.88,93.01,94.98
+Dokunmatik test,LeNet-5 benzeri CNN,96.94,96.5,97.35,96.01,97.48
+Dokunmatik test,Derin CNN,97.75,97.37,98.12,97.58,97.97
+Toplanan veri,MLP,91.7,88.58,94.5,89.8,93.7
+Toplanan veri,LeNet-5 benzeri CNN,95.88,93.96,97.62,95.6,96.3
+Toplanan veri,Derin CNN,97.3,95.94,98.52,96.6,98.0

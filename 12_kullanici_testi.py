@@ -22,6 +22,10 @@ Analiz (kurallar test verisi gelmeden yazildi):
     dugmesinin bulunmasi (H6), fotograftan okuma (E2), duzeltme ozelliginin kullanimi (IG-09) ve gorev sureleri.
   - Cihazlar (IOG-07): isletim sistemi, tarayici ve cihaz turu. Hiz (IOG-01, H3): her cihazda olculen 100
     tekrarin medyani. Ilk acilis (IOG-02): sayfanin service worker olmadan (ilk kez) acildigi katilimcilarda.
+  - Veri kalitesi (test basladiktan sonra eklendi, raporda ayrica belirtilir): SUS'un 10 maddesine ayni cevabi veren
+    katilimcilar (olumlu ve olumsuz maddelere ayni cevap celiskilidir) birincil analizde tutulur, ayrica onlarsiz
+    sonuc da verilir. Islem gorevinde islemin kendisi yerine sonucunu yazan katilimcilar okuma hatasi sayilmaz.
+    --cikar ile ekip uyelerinin deneme kayitlari cikarilir.
   - Model karari: daha once veri toplamaya katilmamis katilimcilarin 20'ser rakam cizimiyle uygulama modeli
     (LeNet-5 benzeri CNN, 8 bit), derin CNN (8 bit) ve ince ayar adayi (8 bit) karsilastirilir. Aday, ancak
     dogrulugu uygulama modelinden yuksekse ve fark katilimci duzeyinde isaret degistirme testine gore anlamliysa
@@ -85,7 +89,7 @@ def aday_hazirla():
 
 
 # ------------------------------------------------------------------------------------------ okuma
-def kayitlari_oku(yollar):
+def kayitlari_oku(yollar, cikar=()):
     metinler = []
     for y in yollar:
         if y.endswith(".zip"):
@@ -98,11 +102,48 @@ def kayitlari_oku(yollar):
     kayitlar = {}
     for m in metinler:
         k = json.loads(m)
-        if k.get("tur") != "kullanici_testi" or not k.get("sus") or None in k["sus"]:
+        if k.get("tur") != "kullanici_testi" or not k.get("sus") or None in k["sus"] or k["katilimci_no"] in cikar:
             continue
         if k["katilimci_no"] not in kayitlar or k["bitis"] > kayitlar[k["katilimci_no"]]["bitis"]:
             kayitlar[k["katilimci_no"]] = k
     return [kayitlar[n] for n in sorted(kayitlar, key=lambda n: kayitlar[n]["baslama"])]
+
+
+def islem_sonucu(metin):
+    """'9 × 76 − 60' -> '624' (once carpma). Sayi ise kendisi."""
+    p = metin.replace("−", "-").replace("×", "*").split()
+    t = [int(p[0])]
+    for i in range(1, len(p), 2):
+        x = int(p[i + 1])
+        if p[i] == "*":
+            t[-1] *= x
+        else:
+            t += [p[i], x]
+    s = t[0]
+    for i in range(1, len(t), 2):
+        s = s + t[i + 1] if t[i] == "+" else s - t[i + 1]
+    return str(s)
+
+
+def sade(m):
+    return str(m or "").replace(" ", "").replace("-", "−").replace("*", "×").replace("x", "×")
+
+
+def sayi_turu(x):
+    """dogru / sonucu_yazdi (katilimci islemi degil sonucunu yazdi) / okuma_hatasi"""
+    if x["dogru"]:
+        return "dogru"
+    if x["tur"] == "islem" and sade(x["okunan"]) == islem_sonucu(x["hedef"]):
+        return "sonucu_yazdi"
+    return "okuma_hatasi"
+
+
+def sayi_hatasi(x):
+    """okuma hatasinin turu: sembol sayisi az (birlesme), fazla (bolunme), esit (yanlis taninma)"""
+    h, o = sade(x["hedef"]), sade(x["okunan"])
+    isaret = lambda m: [c for c in m if c in "+−×"]
+    tur = "az_sembol" if len(o) < len(h) else ("fazla_sembol" if len(o) > len(h) else "yanlis_sembol")
+    return tur, isaret(h) == isaret(o)
 
 
 def sus_puani(c):
@@ -172,7 +213,8 @@ def analiz(kayitlar):
         o, s, rd = k["ornekler"], k["sayilar"], k["rakam_degil"]
         f, c, h = k.get("fotograf") or {}, k["cihaz"], k.get("hiz") or {}
         satir.append({
-            "katilimci": k["katilimci_no"], "onceki_katilim": k.get("onceki_katilim"), "cihaz_turu": c["cihaz_turu"],
+            "katilimci": k["katilimci_no"], "talimat": k.get("talimat_surumu", 1), "onceki_katilim": k.get("onceki_katilim"),
+            "cihaz_turu": c["cihaz_turu"], "sus_tek_duze": len(set(k["sus"])) == 1,
             "isletim_sistemi": c["isletim_sistemi"], "tarayici": c["tarayici"], "uygulama_ici": c.get("uygulama_ici"),
             "kurulu": c.get("kurulu"), "ekran_genisligi": c["ekran"][0], "giris": "+".join(k.get("giris_turleri") or []),
             "sure_dk": round(k["sure_sn"] / 60, 1), "sus": sus_puani(k["sus"]),
@@ -181,6 +223,8 @@ def analiz(kayitlar):
             "yanlis_tahmin": sum(str(x["tahmin"]) != x["hedef"] for x in o),
             "duzeltilen": sum(x.get("duzeltme") is not None for x in o),
             "sayi_dogru": sum(bool(x["dogru"]) for x in s), "sayi_sayisi": len(s),
+            "sonucu_yazdi": sum(sayi_turu(x) == "sonucu_yazdi" for x in s),
+            "islem_dogru": sum(bool(x["dogru"]) for x in s if x["tur"] == "islem"), "islem_sayisi": sum(x["tur"] == "islem" for x in s),
             "rakam_degil_red": sum(bool(x["rakam_degil"]) for x in rd), "rakam_degil_sayisi": len(rd),
             "acikla_bulundu": bool((k.get("acikla") or {}).get("bulundu")),
             "foto_yapildi": bool(f) and not f.get("atlandi"), "foto_dogru": bool(f.get("dogru")) if f and not f.get("atlandi") else None,
@@ -199,6 +243,9 @@ def analiz(kayitlar):
     maddeler = np.array([k["sus"] for k in kayitlar], float)
     katki = np.where(np.arange(10) % 2 == 0, maddeler - 1, 5 - maddeler)        # 0-4, yuksek = olumlu
     tel = t[t.cihaz_turu == "telefon"]
+    duz = t[~t.sus_tek_duze]
+    sus_duz = ga_t(duz.sus) if len(duz) > 1 else (None, None, None, None)
+    hatalar = [sayi_hatasi(x) for k in kayitlar for x in k["sayilar"] if sayi_turu(x) == "okuma_hatasi"]
     ilk = t[t.ilk_acilis & t.acilis_ms.notna()]
     ozet = {
         "katilimci": n, "daha_once_katilmamis": int((t.onceki_katilim == "hayir").sum()),
@@ -207,11 +254,23 @@ def analiz(kayitlar):
                 "tek_yonlu_t_p_70_ustu": round(float(stats.ttest_1samp(t.sus, SUS_HEDEF, alternative="greater").pvalue), 4) if n > 1 else None,
                 "madde_katkisi_ortalama_0_4": [round(v, 2) for v in katki.mean(0)],
                 "cronbach_alfa": round(float(10 / 9 * (1 - katki.var(0, ddof=1).sum() / katki.sum(1).var(ddof=1))), 2) if n > 2 else None,
-                "H7_saglandi": bool(n >= EN_AZ_KATILIMCI and sus[0] >= SUS_HEDEF)},
+                "H7_saglandi": bool(n >= EN_AZ_KATILIMCI and sus[0] >= SUS_HEDEF),
+                "her_maddeye_ayni_cevap": int(t.sus_tek_duze.sum()),
+                "onlar_olmadan": {"n": len(duz), "ortalama": sus_duz[0], "ss": sus_duz[1], "ga95": [sus_duz[2], sus_duz[3]]},
+                "talimata_gore": {int(v): {"n": int((t.talimat == v).sum()), "ortalama": round(float(t[t.talimat == v].sus.mean()), 1),
+                                           "her_maddeye_ayni": int(t[t.talimat == v].sus_tek_duze.sum())} for v in sorted(t.talimat.unique())}},
         "gorevler": {
             "rakam": oran(t.rakam_dogru.sum(), t.rakam_sayisi.sum()),
             "rakam_yanlis_ret": oran(t.rakam_reddedilen.sum(), t.rakam_sayisi.sum()),
             "sayi_islem": oran(t.sayi_dogru.sum(), t.sayi_sayisi.sum()),
+            "sayi_islem_sonucu_yazan_haric": oran(t.sayi_dogru.sum(), t.sayi_sayisi.sum() - t.sonucu_yazdi.sum()),
+            "sonucu_yazilan_islem": int(t.sonucu_yazdi.sum()),
+            "sayi": oran(t.sayi_dogru.sum() - t.islem_dogru.sum(), t.sayi_sayisi.sum() - t.islem_sayisi.sum()),
+            "islem_sonucu_yazan_haric": oran(t.islem_dogru.sum(), t.islem_sayisi.sum() - t.sonucu_yazdi.sum()),
+            "okuma_hatalari": {"toplam": len(hatalar), "az_sembol": sum(h[0] == "az_sembol" for h in hatalar),
+                               "fazla_sembol": sum(h[0] == "fazla_sembol" for h in hatalar),
+                               "yanlis_sembol": sum(h[0] == "yanlis_sembol" for h in hatalar),
+                               "isaretler_yanlis": sum(not h[1] for h in hatalar)},
             "rakam_degil_red": oran(t.rakam_degil_red.sum(), t.rakam_degil_sayisi.sum()),
             "acikla_bulundu": oran(t.acikla_bulundu.sum(), n),
             "fotograf_yapan": int(t.foto_yapildi.sum()), "fotograf_dogru": oran(t.foto_dogru.fillna(False).sum(), t.foto_yapildi.sum()),
@@ -273,12 +332,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("kaynak", nargs="*", help="Drive'dan indirilen zip, klasor ya da kullanici_testi_*.json dosyalari")
     ap.add_argument("--aday", action="store_true", help="ince ayar adayini hazirla (testten once bir kez)")
+    ap.add_argument("--cikar", nargs="*", default=[], help="analize alinmayacak katilimci numaralari (ekip denemeleri)")
     a = ap.parse_args()
     if a.aday:
         return aday_hazirla()
     if not a.kaynak:
         raise SystemExit("Kullanim: python 12_kullanici_testi.py rakam_verisi.zip   ya da   --aday")
-    kayitlar = kayitlari_oku(a.kaynak)
+    kayitlar = kayitlari_oku(a.kaynak, set(a.cikar))
     if not kayitlar:
         raise SystemExit("kullanici_testi_*.json bulunamadi.")
     t, ozet = analiz(kayitlar)

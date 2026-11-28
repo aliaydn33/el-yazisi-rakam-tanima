@@ -1,0 +1,7 @@
+﻿veri_kumesi,model,dogruluk_a_%,dogruluk_b_%,fark_puan,ga95_alt,ga95_ust,ga90_alt,ga90_ust,kume_sayisi,cizim_sayisi,p_kisi_duzeyi,farkli_kisi_sayisi,mcnemar_yalniz_a,mcnemar_yalniz_b,p_mcnemar,esdeger,farkli_tahmin
+MNIST test,LeNet-5 benzeri CNN,99.02,99.0,0.02,-0.03,0.07,-0.02,0.06,10000,10000,0.6843657817109144,6,4,2,0.6875,True,7
+MNIST test,Derin CNN,99.13,99.13,0.0,0.0,0.0,0.0,0.0,10000,10000,1.0,0,0,0,1.0,True,0
+Dokunmatik test,LeNet-5 benzeri CNN,97.46,97.46,0.0,-0.02,0.02,-0.02,0.02,202,16087,1.0,4,2,2,1.0,True,4
+Dokunmatik test,Derin CNN,97.17,97.17,0.0,-0.02,0.02,-0.02,0.02,202,16087,1.0,4,2,2,1.0,True,4
+Toplanan veri,LeNet-5 benzeri CNN,96.0,96.0,0.0,0.0,0.0,0.0,0.0,20,1000,1.0,0,0,0,1.0,True,0
+Toplanan veri,Derin CNN,97.6,97.6,0.0,0.0,0.0,0.0,0.0,20,1000,1.0,0,0,0,1.0,True,0

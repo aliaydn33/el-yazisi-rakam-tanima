@@ -8,9 +8,10 @@ birbirinden bagimsiz degildir. McNemar her cizimi bagimsiz saydigi icin birkac k
 farki oldugundan daha kesin gosterebilir. 5 tohumlu t testinin ise gucu dusuktur.
 
 Bu betik karsilastirmayi kisi duzeyinde yapar:
-  1) Modeller 4. haftadaki ayarlarla ve ayni tohumlarla yeniden egitilir, sonuclarin 4. haftadakilerle ayni
-     oldugu kontrol edilir. Her model ve tohumun tahminleri modeller/hafta8/ klasorune yazilir (betik yeniden
-     calistirilirsa egitim yapilmaz).
+  1) Modeller 4. haftadaki ayarlarla ve ayni tohumlarla yeniden egitilir. Her model ve tohumun tahminleri
+     modeller/hafta8/ klasorune yazilir (betik yeniden calistirilirsa egitim yapilmaz). Kayan nokta islemlerinin
+     sirasi islemciye gore degistigi icin farkli bir bilgisayarda sonuclar 4. haftadakilerle birebir ayni olmaz;
+     farklar cikti/hafta8_4hafta_tekrari.csv dosyasina yazilir.
   2) Her veri kumesinde (MNIST test, dokunmatik test, toplanan veri) her model cifti icin:
      - fark: 5 tohumun ortalamasiyla iki modelin dogrulugu arasindaki fark (puan)
      - %95 guven araligi: kisiler yeniden orneklenerek (kume bootstrap, 10.000 tekrar). MNIST'te yazarlar
@@ -189,9 +190,12 @@ def main():
                 "dok_test_%": round(float((p["Dokunmatik test"] == kumeler["Dokunmatik test"][1]).mean()) * 100, 2)}
         tekrar.append({"model": ad, "tohum": tohum, **{f"{k}_4.hafta": e[k] for k in yeni}, **{f"{k}_simdi": v for k, v in yeni.items()}})
     tekrar = pd.DataFrame(tekrar)
-    ayni = bool(np.allclose(tekrar["mnist_test_%_4.hafta"], tekrar["mnist_test_%_simdi"]) and
-                np.allclose(tekrar["dok_test_%_4.hafta"], tekrar["dok_test_%_simdi"]))
-    print("4. haftadaki sonuclarla ayni:", ayni)
+    ayni = {}
+    for c in ("mnist_test_%", "dok_test_%"):
+        f = tekrar[f"{c}_simdi"] - tekrar[f"{c}_4.hafta"]
+        ayni[c] = {"birebir_ayni": bool(np.allclose(f, 0)), "tek_tohumda_en_buyuk_fark": round(float(f.abs().max()), 2),
+                   "model_ortalamalarinda_en_buyuk_fark": round(float(f.groupby(tekrar.model).mean().abs().max()), 2)}
+    print("4. hafta ile karsilastirma:", ayni)
 
     # 2) model ciftleri, kisi duzeyinde
     dogruluk, satirlar = [], []
@@ -238,7 +242,7 @@ def main():
     tablo.to_csv(os.path.join(CIKTI, "hafta8_model_karsilastirma.csv"), index=False, encoding="utf-8-sig")
     tost.to_csv(os.path.join(CIKTI, "hafta8_nicemleme_esdegerlik.csv"), index=False, encoding="utf-8-sig")
     tekrar.to_csv(os.path.join(CIKTI, "hafta8_4hafta_tekrari.csv"), index=False, encoding="utf-8-sig")
-    ozet = {"4_hafta_ile_ayni": ayni, "bootstrap_tekrar": BOOT, "permutasyon_tekrar": PERM, "tost_sinir_puan": TOST_SINIR,
+    ozet = {"4_hafta_ile_karsilastirma": ayni, "bootstrap_tekrar": BOOT, "permutasyon_tekrar": PERM, "tost_sinir_puan": TOST_SINIR,
             "dogruluk": dogruluk, "karsilastirma": tablo.to_dict("records"), "nicemleme": tost.to_dict("records"),
             "hafta5_tekrari": h5.to_dict("records"), "toplanan_kisi_basina_fark_derin_eksi_lenet": kisi_farki}
     with open(os.path.join(CIKTI, "hafta8_istatistik.json"), "w", encoding="utf-8") as f:

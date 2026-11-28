@@ -1973,6 +1973,9 @@ var FotografOkuma = (function () {
     var kimlik = decodeURIComponent(arama[1] || "");
     var ADRES = /^[A-Za-z0-9_-]{20,160}$/.test(kimlik) ? "https://script.google.com/macros/s/" + kimlik + "/exec" : "";
     var ANAHTAR = "rakam-tanima-kullanici-testi", RAKAM_TEKRAR = 2;
+    // 2. talimat (28.11.2026): ilk 12 katilimcidan 2'si islem yerine sonucu yazdi, 4'u anketin her maddesine 5 verdi.
+    // Islem gorevine "sonucunu degil", ankete olumlu/olumsuz ifade uyarisi eklendi, fotograf gorevi tesvik edildi.
+    var TALIMAT = 2;
     var SUS = [
       "Bu uygulamayı sıklıkla kullanmak isteyeceğimi düşünüyorum.",
       "Bu uygulamayı gereksiz bir şekilde karmaşık buldum.",
@@ -2109,7 +2112,7 @@ var FotografOkuma = (function () {
           "seçebilirsiniz. Tahmin yanlış olsa da yeniden çizmeyin." : "";
       } else if (a.tur === "sayi" || a.tur === "islem") {
         g.innerHTML = (ilk && a.tur === "sayi" ? "Üstteki <b>Sayı / işlem</b> düğmesine basın ve şu sayıyı yazın: " :
-          a.tur === "sayi" ? "Şu sayıyı yazın: " : "Şu işlemi yazın: ") + hedef + sayac(a.tur);
+          a.tur === "sayi" ? "Şu sayıyı yazın: " : "Şu işlemi aynen yazın (sonucunu değil): ") + hedef + sayac(a.tur);
         n.textContent = ilk ? "Rakamları ve işaretleri yan yana yazın. Uygulama yanlış okusa da yeniden yazmayın, “Sonraki”ye geçin." : "";
       } else if (a.tur === "rakamdegil") {
         g.innerHTML = (ilk ? "Üstteki <b>Rakam</b> düğmesine basın ve rakam olmayan bir şey çizin: bir harf, kalp, yıldız ya da gülen yüz gibi." :
@@ -2120,7 +2123,7 @@ var FotografOkuma = (function () {
         n.textContent = "Bulamazsanız “Bulamadım”a basın.";
         $("testAtla").textContent = "Bulamadım"; $("testAtla").hidden = false;
       } else {
-        g.innerHTML = "İsteğe bağlı: bir kâğıda 3-4 rakam yazın ve aşağıdaki <b>Fotoğraf seç</b> ile fotoğrafını çekin.";
+        g.innerHTML = "Kâğıt ve kalem varsa lütfen bunu da yapın: bir kâğıda 3-4 rakam yazın ve aşağıdaki <b>Fotoğraf seç</b> ile fotoğrafını çekin.";
         n.textContent = "Kâğıt ya da kamera yoksa “Atla”ya basın.";
         $("testAtla").textContent = "Atla"; $("testAtla").hidden = false;
         $("fotoMetin").textContent = ""; $("fotoTuval").hidden = true;
@@ -2212,7 +2215,9 @@ var FotografOkuma = (function () {
       $("testSerit").hidden = true;
       if (!olcumSozu) olcumSozu = hizOlc();
       var m = '<h2 id="testBaslik">Son adım: anket</h2><p>Görevler bitti, teşekkürler. Şimdi uygulama hakkındaki görüşünüzü öğrenmek istiyoruz. ' +
-        "Her ifade için ne kadar katıldığınızı seçin. Çok düşünmeden, ilk aklınıza gelen cevabı verin.</p>";
+        "Her ifade için ne kadar katıldığınızı seçin. Çok düşünmeden, ilk aklınıza gelen cevabı verin.</p>" +
+        '<p class="not" style="font-size:.85rem;color:var(--yazi)"><b>Dikkat:</b> ifadelerin yarısı olumlu, yarısı olumsuz ' +
+        "cümlelerdir. Her birini okuyup ona göre seçin.</p>";
       SUS.forEach(function (s, i) {
         m += '<fieldset class="sus-madde"><legend>' + (i + 1) + ". " + s + '</legend><div class="olcek" data-madde="' + i + '">';
         for (var k = 1; k <= 5; k++) m += '<label><input type="radio" name="sus' + i + '" value="' + k + '"><span>' + k + "</span></label>";
@@ -2278,7 +2283,7 @@ var FotografOkuma = (function () {
       var bit = new Date(), d = durum;
       var ornek = d.sonuclar.filter(function (k) { return k.tur === "rakam"; });
       return {
-        proje: "El Yazısı Rakam Tanıma Projesi - 41.GRUP", tur: "kullanici_testi", surum: SURUM,
+        proje: "El Yazısı Rakam Tanıma Projesi - 41.GRUP", tur: "kullanici_testi", surum: SURUM, talimat_surumu: TALIMAT,
         katilimci_no: d.no, dosya_adi: "kullanici_testi_" + d.no + "_" + damga(new Date(d.baslama)) + ".json",
         baslama: d.baslama, bitis: bit.toISOString(), sure_sn: Math.round((bit - new Date(d.baslama)) / 1000),
         onceki_katilim: d.onceki_katilim, cihaz: d.cihaz, acilis: d.acilis, hiz: d.hiz || null, giris_turleri: d.giris_turleri,
