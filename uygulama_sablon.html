@@ -26,6 +26,9 @@
     - Kullanıcı testi: adres "?test" ile açıldığında onay metni, görevler ve SUS anketi gösterilir (H7). Sonuç,
       adresteki "?test=<kimlik>" ile verilen Google Apps Script dağıtımına (veri toplamadaki rakam_verisi klasörü)
       gönderilir. Kimlik yoksa sonuç dosya olarak indirilir.
+    - Testte görülen iki soruna düzeltme: sayı/işlem yazarken yan yana ve birbirine değen rakamlar tek sembol
+      sayılıyordu, parmakla çizilen titrek + ve × rakam sanılıyordu (SayiOkuma.ayniSembol ve isaret). Fotoğrafta
+      yazı (cümle) varsa harfler de rakam diye okunuyordu; yazı satırları artık okunmuyor (yaziSatirlari).
 
   Bu dosya bir şablondur. 7_uygulama_olustur.py, onnx/ klasöründeki modelleri aşağıdaki "model-verisi"
   bölümüne ekleyerek index.html dosyasını üretir. Tahmin kullanıcının tarayıcısında yapılır, çizim sunucuya
@@ -871,17 +874,35 @@ var SayiOkuma = (function () {
     }
     return en;
   }
-  // iki parca ayni sembol mu? (1) yatayda belirgin cakisma ya da (2) birbirine degiyorlar ve birlesince bir rakam
-  // boyutunda kaliyorlar (5'in sagdan tasan sapkasi, 4'un yatay cizgiye degen dikey cizgisi gibi)
-  function ayniSembol(a, b, vuruslar) {
-    if (cakismaOrani(a.k, b.k) >= 0.3) return true;
-    var k = birlesim(a.k, b.k), H = Math.max(a.k.y1 - a.k.y0, b.k.y1 - b.k.y0);
-    if (k.x1 - k.x0 > 1.3 * (k.y1 - k.y0)) return false;
+  function enYakin(ia, ib, vuruslar) {
     var en = Infinity;
-    a.v.forEach(function (i) { b.v.forEach(function (j) {
+    ia.forEach(function (i) { ib.forEach(function (j) {
       en = Math.min(en, vurusUzakligi(vuruslar[i], vuruslar[j]), vurusUzakligi(vuruslar[j], vuruslar[i]));
     }); });
-    return en < 0.1 * H;
+    return en;
+  }
+  // iki parca ayni sembol mu? a: yeni vurus (yeni = true) ya da birlestirme sirasinda bir grup, b: mevcut grup.
+  // 8. haftadaki kullanici testinde telefonda sikisik yazilan rakamlar (birbirine degen "60", "25", 7'nin ortasindaki
+  // cizgisi yandaki 6'ya degen "76") tek sembol sayiliyordu. Bu yuzden:
+  //  - yatayda cakisan iki tam boylu parca, birbirine degmiyor ve merkezleri yana kaymissa ayri rakamdir;
+  //  - cakismayan iki parca yalnizca tam boylu cizgileri birbirine degiyorsa ve yan yana durmuyorlarsa birlesir
+  //    (4'un iki cizgisi). Kisa bir cizgi (eksi, 7'nin cizgisi) tam boylu bir parcaya kenarindan degiyorsa, sonradan
+  //    cizildiyse o rakamin parcasidir, once cizildiyse ayri bir semboldur (soldan saga yazilir).
+  function ayniSembol(a, b, vuruslar, yeni) {
+    var ha = a.k.y1 - a.k.y0, hb = b.k.y1 - b.k.y0, H = Math.max(ha, hb, 1e-6), c = cakismaOrani(a.k, b.k);
+    var wa = a.k.x1 - a.k.x0, wb = b.k.x1 - b.k.x0, k = birlesim(a.k, b.k);
+    var kayma = Math.abs((a.k.x0 + a.k.x1) - (b.k.x0 + b.k.x1)) / 2 / Math.max(wa, wb, 1e-6);
+    var ikisiUzun = Math.min(ha, hb) >= 0.7 * H;
+    if (c >= 0.3) return !(ikisiUzun && kayma > 0.3 && enYakin(a.v, b.v, vuruslar) >= 0.1 * H);
+    if (k.x1 - k.x0 > 1.3 * (k.y1 - k.y0)) return false;
+    var uzun = function (g) { return g.v.filter(function (i) { var kk = kutu(vuruslar[i]); return kk.y1 - kk.y0 >= 0.4 * H; }); };
+    var ua = uzun(a), ub = uzun(b);
+    if (ua.length && ub.length) return enYakin(ua, ub, vuruslar) < 0.1 * H && !(ikisiUzun && kayma > 0.7);
+    var degiyor = enYakin(a.v, b.v, vuruslar) < 0.1 * H;
+    if (!ua.length && !ub.length) return degiyor;
+    var kisa = ua.length ? b.k : a.k;
+    if (Math.max(kisa.x1 - kisa.x0, kisa.y1 - kisa.y0) < 0.2 * H) return degiyor;   // nokta, kalemin kaymasi
+    return degiyor && yeni && !ua.length;
   }
   function grupla(vuruslar) {
     var g = [];
@@ -889,7 +910,7 @@ var SayiOkuma = (function () {
       if (!v.length) return;
       var yeni = { v: [i], k: kutu(v) }, en = null, enC = -Infinity;
       g.forEach(function (s) {
-        if (!ayniSembol(yeni, s, vuruslar)) return;
+        if (!ayniSembol(yeni, s, vuruslar, true)) return;
         var c = cakismaOrani(yeni.k, s.k); if (c > enC) { enC = c; en = s; }
       });
       if (en) { en.v.push(i); en.k = birlesim(en.k, yeni.k); } else g.push(yeni);
@@ -897,7 +918,7 @@ var SayiOkuma = (function () {
     for (var degisti = true; degisti;) {         // buyuyen semboller birbiriyle cakisabilir
       degisti = false;
       for (var a = 0; a < g.length && !degisti; a++) for (var b = a + 1; b < g.length; b++) {
-        if (ayniSembol(g[a], g[b], vuruslar)) {
+        if (ayniSembol(g[a], g[b], vuruslar, false)) {
           g[a].v = g[a].v.concat(g[b].v).sort(function (x, y) { return x - y; }); g[a].k = birlesim(g[a].k, g[b].k);
           g.splice(b, 1); degisti = true; break;
         }
@@ -943,7 +964,9 @@ var SayiOkuma = (function () {
     if (kiris < 1) return null;
     v.forEach(function (p) { sapma = Math.max(sapma, Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / kiris); });
     var aci = Math.atan2(dy, dx) * 180 / Math.PI; if (aci < 0) aci += 180; if (aci >= 180) aci -= 180;
-    return { duz: kiris / yol > 0.85 && sapma / kiris < 0.15, aci: aci, a: a, b: b, uzunluk: kiris };
+    return { duz: kiris / yol > 0.85 && sapma / kiris < 0.15, aci: aci, a: a, b: b, uzunluk: kiris,
+             // isaretler icin daha gevsek: parmakla cizilen cizgi titrek olur ama dogrudan sapmasi kucuktur (8. hafta)
+             isaretIcinDuz: kiris / yol > 0.75 && sapma / kiris < 0.15 };
   }
   function kesisim(c1, c2) {                    // iki dogru parcasinin kesistigi yer (her birinde 0-1 arasi konum)
     var r = [c1.b[0] - c1.a[0], c1.b[1] - c1.a[1]], s = [c2.b[0] - c2.a[0], c2.b[1] - c2.a[1]], d = r[0] * s[1] - r[1] * s[0];
@@ -957,7 +980,7 @@ var SayiOkuma = (function () {
     // cok kisa vuruslar (kalemin yanlislikla degmesi, nokta) isaret karari verilirken dikkate alinmaz
     var uz = sembol.vuruslar.map(yolUzunlugu), enUzun = Math.max.apply(null, uz);
     var v = sembol.vuruslar.filter(function (x, i) { return uz[i] >= 0.25 * enUzun; }), c = v.map(cizgi);
-    if (!v.length || c.some(function (x) { return !x || !x.duz; })) return null;
+    if (!v.length || c.some(function (x) { return !x || !x.isaretIcinDuz; })) return null;
     if (v.length === 1) return yatay(c[0].aci, 25) ? EKSI : null;
     if (v.length !== 2) return null;
     var k = kesisim(c[0], c[1]);
@@ -1694,13 +1717,30 @@ var FotografOkuma = (function () {
       img.src = url;
     });
   }
+  // 8. hafta: yazi (harf) satirlari okunmaz (fotograf_okuma.py'deki yazi_satirlari ile ayni). Bir satirdaki n parcanin
+  // k tanesi "emin degil" ise ve gercek rakamlarda bu kadar cok "emin degil" cikma olasiligi (binom, p = 0,12: kullanici
+  // testinde rakamlarin "emin degil" sayilma orani) %1'den azsa satir yazidir. Yazi bulunan fotografta, parcalarinin
+  // hepsi yazinin yarisindan alcak olan 1-3 parcalik satirlar da (noktalama, harf uzerindeki isaretler) yazi sayilir.
+  var RAKAM_RET_ORANI = 0.12, YAZI_ALFA = 0.01;
+  function yaziSatirlari(satirlar) {
+    var p = RAKAM_RET_ORANI, y = satirlar.map(function (s) {
+      var n = s.length, k = s.filter(function (x) { return x[0]; }).length, terim = Math.pow(1 - p, n), alt = 0;
+      for (var i = 0; i < k; i++) { alt += terim; terim *= (n - i) / (i + 1) * p / (1 - p); }
+      return n > 0 && 1 - alt < YAZI_ALFA;
+    });
+    if (y.some(Boolean)) {
+      var hy = FotografOkuma.medyan([].concat.apply([], satirlar.filter(function (s, i) { return y[i]; }).map(function (s) { return s.map(function (x) { return x[1]; }); })));
+      y = y.map(function (t, i) { var s = satirlar[i]; return t || (s.length > 0 && s.length <= 3 && s.every(function (x) { return x[1] < 0.5 * hy; })); });
+    }
+    return y;
+  }
   // gri goruntudeki rakamlari ayirip modelle okur (fotograf_okuma.py'deki FotografOkuyucu.gri_oku ile ayni cikti)
   function fotografiOku(gri, W, H, motor, rgba) {
     var a = FotografOkuma.ayir(gri, W, H, rgba), skorlar = [];
     return a.x28.reduce(function (z, x) {
       return z.then(function () { return modeliCalistir(x, motor).then(function (s) { skorlar.push(s); }); });
     }, Promise.resolve()).then(function () {
-      var sonuc = { genislik: W, yukseklik: H, satirlar: [], metin: "" }, sira = 0, metinler = [];
+      var sonuc = { genislik: W, yukseklik: H, satirlar: [], metin: "", yazi_satiri: 0 }, sira = 0, metinler = [];
       a.satirlar.forEach(function (s) {
         var ref = FotografOkuma.medyan(s.kutular.map(function (k) { return k[3]; })), rakamlar = [], metin = "", onceki = null;
         s.kutular.forEach(function (k) {
@@ -1712,7 +1752,10 @@ var FotografOkuma = (function () {
         });
         sonuc.satirlar.push({ metin: metin, rakamlar: rakamlar }); metinler.push(metin);
       });
-      sonuc.metin = metinler.join("\n");
+      var yazi = yaziSatirlari(sonuc.satirlar.map(function (s) { return s.rakamlar.map(function (r) { return [r.emin_degil, r.kutu[3]]; }); }));
+      sonuc.satirlar.forEach(function (s, i) { s.yazi = yazi[i]; });
+      sonuc.metin = metinler.filter(function (m, i) { return !yazi[i]; }).join("\n");
+      sonuc.yazi_satiri = yazi.filter(Boolean).length;
       return sonuc;
     });
   }
@@ -1727,14 +1770,20 @@ var FotografOkuma = (function () {
     g.lineWidth = kal; g.font = "700 " + Math.round(kal * 9) + "px system-ui, sans-serif"; g.textBaseline = "bottom";
     s.satirlar.forEach(function (satir) {
       satir.rakamlar.forEach(function (r) {
-        var b = r.kutu, renk = r.emin_degil ? "#EA580C" : "#2563EB"; n++; if (r.emin_degil) sup++;
+        var b = r.kutu;
+        if (satir.yazi) {             // yazi satiri: rakam yazilmaz, gri kutu
+          g.strokeStyle = "#9CA3AF"; g.strokeRect(b[0], b[1], b[2], b[3]); return;
+        }
+        var renk = r.emin_degil ? "#EA580C" : "#2563EB"; n++; if (r.emin_degil) sup++;
         g.strokeStyle = g.fillStyle = renk;
         g.strokeRect(b[0], b[1], b[2], b[3]); g.fillText(String(r.rakam), b[0], b[1] - kal);
       });
     });
     c.hidden = false;
     $("fotoMetin").textContent = s.metin || "Rakam bulunamadı";
-    fotoDurum(n ? n + " rakam okundu" + (sup ? ", " + sup + " tanesinden emin değil (turuncu)" : "") + " · " + ms(sure) : "Fotoğrafta rakam bulunamadı.");
+    var yazi = s.yazi_satiri ? s.yazi_satiri + " satır yazı gibi göründüğü için okunmadı (gri)" : "";
+    fotoDurum(n ? n + " rakam okundu" + (sup ? ", " + sup + " tanesinden emin değil (turuncu)" : "") + (yazi ? ", " + yazi : "") + " · " + ms(sure)
+                : "Fotoğrafta rakam bulunamadı." + (yazi ? " " + yazi.charAt(0).toUpperCase() + yazi.slice(1) + "." : ""));
     if (testFotoKancasi) testFotoKancasi(s, sure, kaynak.width, kaynak.height);
   }
   $("fotoSec").addEventListener("change", function () {
@@ -2202,7 +2251,7 @@ var FotografOkuma = (function () {
       var rakamlar = [];
       s.satirlar.forEach(function (satir, i) {
         satir.rakamlar.forEach(function (r) {
-          rakamlar.push({ satir: i, rakam: r.rakam, guven: dort(r.guven), emin_degil: !!r.emin_degil, kutu: r.kutu, goruntu: r.goruntu });
+          rakamlar.push({ satir: i, rakam: r.rakam, guven: dort(r.guven), emin_degil: !!r.emin_degil, yazi: !!satir.yazi, kutu: r.kutu, goruntu: r.goruntu });
         });
       });
       fotoSonuc = { atlandi: false, okunan: s.metin, rakam_sayisi: rakamlar.length, satir_sayisi: s.satirlar.length,

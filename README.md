@@ -6,7 +6,7 @@ Ekrana parmakla, kalemle ya da fareyle çizilen rakamları tarayıcıda gerçek 
 
 **Uygulama:** https://aliaydn33.github.io/el-yazisi-rakam-tanima/ (çizdiğiniz rakamı tarayıcıda tanır, sunucuya bir şey gönderilmez)
 
-## Durum (8. hafta)
+## Durum (8. hafta sonu)
 
 | Hafta | İş | Durum |
 |---|---|---|
@@ -17,10 +17,12 @@ Ekrana parmakla, kalemle ya da fareyle çizilen rakamları tarayıcıda gerçek 
 | 5 | Modelin tarayıcıya taşınması (ONNX), canlı tahmin, uygulamanın ilk sürümü, Drive'a kaydeden veri toplama | Tamamlandı |
 | 6 | "Rakam değil" uyarısı, Grad-CAM | Tamamlandı |
 | 7 | FastAPI sunucu, telefona kurulum (PWA), sayı ve işlem okuma, fotoğraftan okuma, düzeltme kaydı ve ince ayar | Tamamlandı |
-| 8 | Kullanıcı testi (SUS), istatistiksel karşılaştırma | Sürüyor |
+| 8 | Kullanıcı testi (SUS), istatistiksel karşılaştırma | Tamamlandı |
 | 9 | Final, demo | Planlandı |
 
 **Şu anki uygulama modeli:** LeNet-5 benzeri CNN (61.706 parametre, veri artırma yok, QMNIST ile eğitildi). Uygulamada 8 bit (int8) ONNX sürümü kullanılıyor: 77 KB, dokunmatik testte %97,47 (32 bit sürümde %97,48).
+
+**Kullanıcı testi (19 katılımcı, kendi cihazlarında):** ortalama SUS 74,7. Tek rakamların %92,6'sı doğru tahmin edildi, en yavaş telefonda tahmin 4,7 ms sürdü. Sayı ve işlem okuma gerçek yazılarda zayıf kaldı (sayılar %71, işlemler %44). Testten sonra yan yana yazılan sembollerin birleşmesi düzeltildi (işlemler %71) ve fotoğraftaki yazı satırları artık rakam diye okunmuyor.
 
 **Ekibin topladığı veri (20 katılımcı, 1.000 çizim, eğitimde kullanılmadı):** uygulama modeli %96,0 (%95 güven aralığı 94,6-97,1), derin CNN %97,6 (96,5-98,5). Uygulama modelinin hatalarının yarısı alt ucu sola kıvrılan 9'larda.
 

@@ -15,8 +15,8 @@ katilimcilara gondermeden once uygulamanin dogru calistigini otomatik olarak den
      yatay kaydirma, gorunen butun dugmelerin boyutu (en az 44x44 CSS piksel), metinlerin renk kontrasti
      (WCAG 2.1: normal metin 4,5:1, buyuk metin 3:1) ve sayfa dili.
 
-Bu ortamda yalnizca Chromium vardir. Firefox ve Safari (iOS'ta butun tarayicilar Safari'nin motorunu kullanir)
-kullanici testindeki katilimcilarin kendi cihazlarinda denenir.
+Bu betik Chromium'da calisir. Ayni denetim Firefox'ta hafta8_firefox_testi.py ile yapilir. Safari (iOS'ta butun
+tarayicilar Safari'nin motorunu kullanir) kullanici testindeki katilimcilarin kendi cihazlarinda denendi.
 Calistirma (proje klasorunden, once 7_uygulama_olustur.py): python testler/hafta8_testi.py
 """
 import argparse

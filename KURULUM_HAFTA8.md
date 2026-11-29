@@ -17,7 +17,7 @@ python 12_kullanici_testi.py --aday
 python 12_kullanici_testi.py rakam_verisi.zip
 ```
 
-Birincisi testten önce bir kez çalıştırılır ve ince ayar adayını hazırlar (`onnx/ince_ayar_aday_int8.onnx`). İkincisi Drive'dan zip olarak indirilen klasörü okur. Klasördeki veri toplama dosyaları atlanır.
+Birincisi testten önce bir kez çalıştırılır ve ince ayar adayını hazırlar (`onnx/ince_ayar_aday_int8.onnx`). İkincisi Drive'dan zip olarak indirilen klasörü okur. Klasördeki veri toplama dosyaları atlanır. Katılımcıların ham kayıtları depoya konmadı, Drive'daki klasörde duruyor. Analizin sonuçları `cikti/hafta8_kullanici_testi.json` ve `cikti/hafta8_katilimcilar.csv` dosyalarında.
 
 ## İstatistiksel karşılaştırma
 
@@ -34,3 +34,16 @@ python testler/hafta8_testi.py
 ```
 
 Kullanıcı testi ekranını telefon ve bilgisayar boyutunda baştan sona dener (Drive'a bir şey gönderilmez), farklı ekran genişliklerinde düğme boyutlarını ve renk kontrastını ölçer.
+
+```
+pip install selenium
+python testler/hafta8_firefox_testi.py
+```
+
+Aynı denetimi Firefox'ta yapar, ayrıca tahminlerin, sayı okumanın ve fotoğraf okumanın Python ile aynı çıktığına bakar. Firefox ve geckodriver kurulu olmalı. Sonuç `cikti/hafta8_firefox_testi.json`.
+
+```
+python testler/hafta8_duzeltme_testi.py rakam_verisi.zip
+```
+
+Testten sonra yapılan iki düzeltmeyi ölçer: sayı ve işlem okumada sembollerin birleşmesi (testte kaydedilen yazılarla, bu yüzden Drive'daki zip gerekir) ve fotoğrafta yazı satırlarının rakam diye okunması (hazırlanan fotoğraflarla). Sonuç `cikti/hafta8_duzeltme.json`.

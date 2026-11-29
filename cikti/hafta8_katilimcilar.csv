@@ -1,0 +1,20 @@
+﻿katilimci,talimat,onceki_katilim,cihaz_turu,sus_tek_duze,isletim_sistemi,tarayici,uygulama_ici,kurulu,ekran_genisligi,giris,sure_dk,sus,rakam_dogru,rakam_sayisi,rakam_reddedilen,yanlis_tahmin,duzeltilen,sayi_dogru,sayi_sayisi,sonucu_yazdi,islem_dogru,islem_sayisi,rakam_degil_red,rakam_degil_sayisi,acikla_bulundu,foto_yapildi,foto_dogru,model_ms,on_isleme_ms,derin_ms,hesaplayan,ilk_acilis,baglanti_turu,acilis_ms,ort_hazir_ms,baglanti,rakam_gorev_sn,sayi_gorev_sn
+T-924DUC,1,bilmiyorum,bilgisayar,False,Windows,Chrome,False,False,1536,mouse,4.0,62.5,20,20,2,0,0,3,4,0,1,2,1,2,True,False,,0.1,0.9,0.4,ort,True,,2594,5108,4g,2.4,10.5
+T-5EZ7T5,1,evet,telefon,True,iOS,Safari,False,False,390,touch,3.1,50.0,11,20,6,9,0,2,4,0,0,2,1,2,False,False,,0.0,1.0,1.0,ort,True,,807,2726,,1.7,11.6
+T-BZQJUG,1,hayir,telefon,False,iOS,Safari,False,False,390,touch,169.5,90.0,17,20,2,3,0,3,4,0,1,2,1,2,False,False,,0.0,1.0,1.0,ort,True,,1055,2337,,2.9,13.6
+T-9BCG0V,1,evet,telefon,True,iOS,Safari,False,False,402,touch,4.3,50.0,20,20,0,0,0,3,4,0,1,2,1,2,False,False,,0.0,1.0,0.0,ort,True,,1082,7347,,2.8,18.8
+T-QFLP3H,1,hayir,telefon,True,Android,Chrome,False,False,392,touch,3.0,50.0,20,20,2,0,0,2,4,0,1,2,1,2,True,False,,0.6,2.7,2.6,ort,True,cellular,3634,9991,3g,2.1,11.1
+T-BB1MSA,1,hayir,bilgisayar,False,Windows,Chrome,False,False,1488,mouse,7.5,90.0,20,20,2,0,2,2,4,2,0,2,0,2,False,False,,0.2,0.9,0.5,ort,True,,1704,4877,4g,3.2,20.4
+T-F4E0K5,1,evet,telefon,False,Android,Samsung Internet,False,False,384,touch,4.4,72.5,19,20,4,1,0,0,4,2,0,2,1,2,False,False,,0.9,3.4,3.9,ort,True,wifi,1665,3973,4g,1.6,13.1
+T-BPUG9X,1,hayir,telefon,False,iOS,Safari,False,False,390,touch,15.3,87.5,20,20,2,0,0,2,4,0,0,2,1,2,True,False,,0.0,1.0,1.0,ort,True,,771,1783,,1.5,13.0
+T-EE86Q1,1,bilmiyorum,telefon,False,Android,Chrome,False,False,406,touch,9.2,87.5,19,20,2,1,0,2,4,0,2,2,1,2,True,False,,0.4,1.6,1.9,ort,True,wifi,2181,5931,3g,2.3,39.8
+T-731WE4,1,hayir,telefon,False,iOS,Safari,False,False,390,touch,3.9,77.5,17,20,1,3,0,2,4,0,1,2,0,2,False,False,,0.0,2.0,1.0,ort,True,,897,1676,,2.4,8.8
+T-4YLNTV,1,evet,telefon,True,Android,Chrome,False,False,392,touch,4.3,50.0,16,20,4,4,0,4,4,0,2,2,2,2,False,False,,0.8,3.0,2.8,ort,True,cellular,1453,4804,4g,1.8,28.9
+T-4FFBTL,1,evet,telefon,False,Android,Chrome,False,False,384,touch,11.3,82.5,19,20,2,1,1,3,4,0,1,2,1,2,False,False,,0.2,1.0,1.3,ort,False,wifi,859,1355,4g,4.5,34.7
+T-48PHG6,1,hayir,bilgisayar,False,Windows,Chrome,False,False,1536,mouse,4.8,87.5,19,20,3,1,0,3,4,0,1,2,1,2,True,False,,0.1,0.8,0.4,ort,False,,4085,4529,3g,2.2,11.1
+T-LW1GP3,3,hayir,telefon,False,Android,Chrome,False,False,411,touch,4.8,92.5,20,20,1,0,0,3,4,0,1,2,1,2,True,False,,1.0,3.7,3.8,ort,True,cellular,1513,4756,4g,3.9,18.1
+T-C9ZA5F,3,evet,telefon,False,Android,Chrome,False,False,384,pen+touch,2.5,47.5,17,20,4,3,0,1,4,0,0,2,1,2,True,False,,0.5,1.4,1.7,ort,True,wifi,2157,6929,4g,1.9,10.5
+T-90NPPT,3,evet,telefon,False,iOS,Safari,False,False,390,touch,4.7,100.0,20,20,2,0,0,2,4,0,1,2,1,2,True,False,,0.0,1.0,1.0,ort,True,,2058,15737,,2.4,13.8
+T-D76RA5,3,hayir,bilgisayar,False,Windows,Chrome,False,False,1707,mouse,3.8,100.0,19,20,4,1,0,2,4,0,1,2,0,2,False,False,,0.4,3.0,1.7,ort,True,,873,2428,4g,3.0,15.4
+T-4K2KSG,3,bilmiyorum,telefon,False,iOS,Safari,False,False,390,touch,5.5,55.0,20,20,0,0,0,2,4,0,0,2,0,2,True,False,,0.0,1.0,1.0,ort,False,,419,645,,3.7,35.2
+T-W2RAS4,3,hayir,telefon,False,iOS,Safari,False,False,414,touch,206.1,87.5,19,20,2,1,0,1,4,0,1,2,1,2,True,False,,0.0,1.0,1.0,ort,True,,1819,7082,,3.1,15.8

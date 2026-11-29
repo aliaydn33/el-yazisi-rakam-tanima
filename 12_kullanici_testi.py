@@ -21,7 +21,7 @@ Analiz (kurallar test verisi gelmeden yazildi):
   - Gorevler: rakam dogrulugu, sayi ve islem okuma (E1), rakam olmayan cizimlerin reddi (H5), "Acikla"
     dugmesinin bulunmasi (H6), fotograftan okuma (E2), duzeltme ozelliginin kullanimi (IG-09) ve gorev sureleri.
   - Cihazlar (IOG-07): isletim sistemi, tarayici ve cihaz turu. Hiz (IOG-01, H3): her cihazda olculen 100
-    tekrarin medyani. Ilk acilis (IOG-02): sayfanin service worker olmadan (ilk kez) acildigi katilimcilarda.
+    tekrarin medyani. Ilk acilis (IOG-02): sayfanin internetten indirildigi (onbellekten acilmadigi) katilimcilarda.
   - Veri kalitesi (test basladiktan sonra eklendi, raporda ayrica belirtilir): SUS'un 10 maddesine ayni cevabi veren
     katilimcilar (olumlu ve olumsuz maddelere ayni cevap celiskilidir) birincil analizde tutulur, ayrica onlarsiz
     sonuc da verilir. Islem gorevinde islemin kendisi yerine sonucunu yazan katilimcilar okuma hatasi sayilmaz.
@@ -230,7 +230,9 @@ def analiz(kayitlar):
             "foto_yapildi": bool(f) and not f.get("atlandi"), "foto_dogru": bool(f.get("dogru")) if f and not f.get("atlandi") else None,
             "model_ms": (h.get("uygulama_modeli_ms") or {}).get("medyan"), "on_isleme_ms": (h.get("on_isleme_ms") or {}).get("medyan"),
             "derin_ms": (h.get("derin_ms") or {}).get("medyan"), "hesaplayan": h.get("hesaplayan"),
-            "ilk_acilis": not (k.get("acilis") or {}).get("service_worker_ile", True),
+            # sayfa internetten indirildiyse (aktarilan > 0) acilis olcumu gecerli; onbellekten acilanlar sayilmaz
+            "ilk_acilis": ((k.get("acilis") or {}).get("aktarilan_KB") or 0) > 0,
+            "baglanti_turu": (k.get("acilis") or {}).get("baglanti_turu"),
             "acilis_ms": (k.get("acilis") or {}).get("uygulama_hazir_ms"), "ort_hazir_ms": (k.get("acilis") or {}).get("ort_hazir_ms"),
             "baglanti": (k.get("acilis") or {}).get("baglanti"),
             "rakam_gorev_sn": round(np.median([x["sure_ms"] for x in o]) / 1000, 1),
@@ -290,8 +292,10 @@ def analiz(kayitlar):
         "ilk_acilis": {"olculen": len(ilk), "medyan_ms": float(ilk.acilis_ms.median()) if len(ilk) else None,
                        "en_yavas_ms": float(ilk.acilis_ms.max()) if len(ilk) else None,
                        "ort_hazir_medyan_ms": float(ilk.ort_hazir_ms.median()) if len(ilk) and ilk.ort_hazir_ms.notna().any() else None,
-                       "3_sn_alti": int((ilk.acilis_ms <= 3000).sum())},
-        "yorumlar": [y for y in t.yorum if y.strip()],
+                       "3_sn_alti": int((ilk.acilis_ms <= 3000).sum()),
+                       "wifi_olculen": int((ilk.baglanti_turu == "wifi").sum()),
+                       "wifi_en_yavas_ms": float(ilk[ilk.baglanti_turu == "wifi"].acilis_ms.max()) if (ilk.baglanti_turu == "wifi").any() else None},
+        "yorum_sayisi": int(sum(bool(y.strip()) for y in t.yorum)),   # yorumlarin kendisi dosyaya yazilmaz
     }
     ozet["model_karari"] = model_karari(kayitlar, rng)
     karar = ozet["model_karari"]
@@ -311,7 +315,8 @@ def sekil(t, ozet, yol):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9.2, 2.9), gridspec_kw={"width_ratios": [1.25, 1]})
     s = t.sort_values("sus").reset_index(drop=True)
     renk = {"telefon": "#2F4B7C", "tablet": "#55A868", "bilgisayar": "#DD8452"}
-    a1.bar(range(len(s)), s.sus, color=[renk.get(c, "#8C8C8C") for c in s.cihaz_turu])
+    a1.bar(range(len(s)), s.sus, color=[renk.get(c, "#8C8C8C") for c in s.cihaz_turu],
+           hatch=["///" if d else "" for d in s.sus_tek_duze], edgecolor="white", linewidth=0)
     a1.axhline(SUS_HEDEF, color="#C44E52", ls="--", lw=1, label="Hedef (70)")
     o = ozet["sus"]
     a1.axhline(o["ortalama"], color="#1C2430", lw=1, label=f"Ortalama ({o['ortalama']:.1f})".replace(".", ","))
@@ -319,8 +324,11 @@ def sekil(t, ozet, yol):
     for c, r in renk.items():
         if (t.cihaz_turu == c).any():
             a1.bar([0], [0], color=r, label=c.capitalize())
-    a1.set_xticks([]); a1.set_xlabel("Katılımcılar (SUS puanına göre sıralı)"); a1.set_ylabel("SUS puanı"); a1.set_ylim(0, 100)
-    a1.legend(fontsize=7, loc="lower right", ncol=2)
+    if t.sus_tek_duze.any():
+        a1.bar([0], [0], color="#8C8C8C", hatch="///", edgecolor="white", label="Her maddeye aynı cevap")
+    a1.set_xticks([]); a1.set_xlabel("Katılımcılar (SUS puanına göre sıralı)"); a1.set_ylabel("SUS puanı")
+    a1.legend(fontsize=6.5, loc="upper left", ncol=2, framealpha=0.95)
+    a1.set_ylim(0, 118)
     m = ozet["sus"]["madde_katkisi_ortalama_0_4"]
     a2.barh(range(10), m, color=["#2F4B7C" if i % 2 == 0 else "#8172B3" for i in range(10)])
     a2.set_yticks(range(10)); a2.set_yticklabels([f"{i + 1}. madde" for i in range(10)]); a2.invert_yaxis()
@@ -342,6 +350,9 @@ def main():
     if not kayitlar:
         raise SystemExit("kullanici_testi_*.json bulunamadi.")
     t, ozet = analiz(kayitlar)
+    for y in t.yorum:
+        if y.strip():
+            print("Yorum:", y)
     t.drop(columns=["yorum"]).to_csv(os.path.join(CIKTI, "hafta8_katilimcilar.csv"), index=False, encoding="utf-8-sig")
     with open(os.path.join(CIKTI, "hafta8_kullanici_testi.json"), "w", encoding="utf-8") as f:
         json.dump(ozet, f, ensure_ascii=False, indent=2, default=lambda v: v.item() if hasattr(v, "item") else str(v))

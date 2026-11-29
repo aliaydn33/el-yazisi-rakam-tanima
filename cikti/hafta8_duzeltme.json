@@ -1,0 +1,237 @@
+{
+ "motor": "ort",
+ "sayi_islem": {
+  "tumu_sayi": {
+   "testte": {
+    "dogru": 27,
+    "toplam": 38,
+    "%": 71.1
+   },
+   "simdi": {
+    "dogru": 27,
+    "toplam": 38,
+    "%": 71.1
+   }
+  },
+  "tumu_islem": {
+   "testte": {
+    "dogru": 15,
+    "toplam": 34,
+    "%": 44.1
+   },
+   "simdi": {
+    "dogru": 24,
+    "toplam": 34,
+    "%": 70.6
+   }
+  },
+  "ilk_13_katilimci_ayar_sayi": {
+   "testte": {
+    "dogru": 20,
+    "toplam": 26,
+    "%": 76.9
+   },
+   "simdi": {
+    "dogru": 20,
+    "toplam": 26,
+    "%": 76.9
+   }
+  },
+  "ilk_13_katilimci_ayar_islem": {
+   "testte": {
+    "dogru": 11,
+    "toplam": 22,
+    "%": 50.0
+   },
+   "simdi": {
+    "dogru": 18,
+    "toplam": 22,
+    "%": 81.8
+   }
+  },
+  "son_6_katilimci_ayarda_kullanilmadi_sayi": {
+   "testte": {
+    "dogru": 7,
+    "toplam": 12,
+    "%": 58.3
+   },
+   "simdi": {
+    "dogru": 7,
+    "toplam": 12,
+    "%": 58.3
+   }
+  },
+  "son_6_katilimci_ayarda_kullanilmadi_islem": {
+   "testte": {
+    "dogru": 4,
+    "toplam": 12,
+    "%": 33.3
+   },
+   "simdi": {
+    "dogru": 6,
+    "toplam": 12,
+    "%": 50.0
+   }
+  },
+  "hazirlanan_630": {
+   "dogru": 564,
+   "toplam": 630,
+   "%": 89.5
+  },
+  "tek_rakam_bolunen": {
+   "bolunen": 6,
+   "toplam": 2800
+  },
+  "degisen_okumalar": [
+   {
+    "hedef": "8 × 65 − 69",
+    "testte": "8865 − 69",
+    "simdi": "8 × 65 − 69"
+   },
+   {
+    "hedef": "56 + 920",
+    "testte": "56490",
+    "simdi": "564927"
+   },
+   {
+    "hedef": "3 × 20 − 57",
+    "testte": "3403",
+    "simdi": "3 × 203"
+   },
+   {
+    "hedef": "9 × 44 − 76",
+    "testte": "9 × 44 − 2",
+    "simdi": "9 × 44 − 76"
+   },
+   {
+    "hedef": "3 × 18 − 46",
+    "testte": "3 × 1846",
+    "simdi": "3 × 18 − 46"
+   },
+   {
+    "hedef": "62 + 834",
+    "testte": "624834",
+    "simdi": "62 + 834"
+   },
+   {
+    "hedef": "3 × 17 − 29",
+    "testte": "3 × 17229",
+    "simdi": "3 × 17 − 29"
+   },
+   {
+    "hedef": "9 × 76 − 60",
+    "testte": "9 × 4 − 8",
+    "simdi": "9 × 76 − 60"
+   },
+   {
+    "hedef": "8 × 90 − 56",
+    "testte": "8790 − 56",
+    "simdi": "8 × 90 − 56"
+   },
+   {
+    "hedef": "9 × 76 − 87",
+    "testte": "5 × 8 − 87",
+    "simdi": "5 × 76 − 87"
+   },
+   {
+    "hedef": "52 + 213",
+    "testte": "524213",
+    "simdi": "52 + 213"
+   },
+   {
+    "hedef": "3 × 65 − 35",
+    "testte": "3 × 65235",
+    "simdi": "3 × 65 − 35"
+   },
+   {
+    "hedef": "9 × 46 − 63",
+    "testte": "9 × 60 − 65",
+    "simdi": "9 × 66 − 65"
+   }
+  ]
+ },
+ "fotograf_yazi": {
+  "yazi_tipleri": [
+   "DejaVuSans.ttf",
+   "DejaVuSerif.ttf",
+   "Carlito-Regular.ttf",
+   "Caladea-Regular.ttf",
+   "DejaVuSans-Bold.ttf",
+   "FreeSerif.ttf",
+   "DejaVuSansCondensed-Oblique.ttf"
+  ],
+  "el_yazisi": {
+   "fotograf": 60,
+   "hic_rakam_okunmayan": {
+    "once": 0,
+    "simdi": 34
+   },
+   "okunan_rakam_sayisi": {
+    "once": 1379,
+    "simdi": 356
+   }
+  },
+  "basili": {
+   "fotograf": 60,
+   "hic_rakam_okunmayan": {
+    "once": 0,
+    "simdi": 40
+   },
+   "okunan_rakam_sayisi": {
+    "once": 5168,
+    "simdi": 696
+   }
+  },
+  "karisik": {
+   "fotograf": 60,
+   "tam_dogru": {
+    "once": 0,
+    "simdi": 41
+   },
+   "yazi_sayilan_satir": 80
+  },
+  "rakam_hazir": {
+   "fotograf": 100,
+   "tam_dogru": {
+    "once": 89,
+    "simdi": 89
+   },
+   "yazi_sayilan_satir": 1
+  },
+  "rakam_zor": {
+   "fotograf": 40,
+   "tam_dogru": {
+    "once": 36,
+    "simdi": 36
+   },
+   "yazi_sayilan_satir": 0
+  },
+  "uygulama_python_ayni": {
+   "ayni": 319,
+   "toplam": 320,
+   "farkli": [
+    {
+     "kume": "basili",
+     "no": 18,
+     "python": "7071271170112514032711202818105",
+     "uygulama": "7071271170112514032711202815105",
+     "ayni_kutular": true,
+     "python_yazi": [
+      true,
+      false,
+      true,
+      true,
+      true
+     ],
+     "uygulama_yazi": [
+      true,
+      false,
+      true,
+      true,
+      true
+     ]
+    }
+   ]
+  }
+ }
+}

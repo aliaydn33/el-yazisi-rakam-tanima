@@ -9,10 +9,10 @@
     "gonderim_sayisi": 1,
     "gonderildikten_sonra_tekrar_acilinca": "teşekkür ekranı",
     "test_kapatilinca_adres": "",
-    "sure_sn": 152.2,
+    "sure_sn": 137.6,
     "kayit": {
-      "dosya_adi": "kullanici_testi_T-3EEPHR_20261128-1921.json",
-      "boyut_KB": 152.1,
+      "dosya_adi": "kullanici_testi_T-D6L1T9_20261129-1239.json",
+      "boyut_KB": 146.5,
       "apps_script_kabul": true,
       "rakam_cizimi": 20,
       "her_rakamdan_2": true,
@@ -21,27 +21,27 @@
       "rakam_dogruluk_%": 100.0,
       "duzeltme_kaydi": [
         null,
-        2
+        8
       ],
       "sayi_islem": [
         [
-          "4643",
-          "4643",
+          "7556",
+          "7556",
           true
         ],
         [
-          "69973",
-          "69973",
+          "18278",
+          "18278",
           true
         ],
         [
-          "73 + 498",
-          "73 + 498",
+          "76 + 611",
+          "76 + 611",
           true
         ],
         [
-          "5 × 95 − 30",
-          "5 × 95 − 30",
+          "9 × 93 − 64",
+          "9 × 93 − 64",
           true
         ]
       ],
@@ -92,16 +92,16 @@
       ],
       "acilis": {
         "service_worker_ile": false,
-        "aktarilan_KB": 2175,
-        "sayfa_ms": 253,
-        "uygulama_hazir_ms": 227,
-        "ort_hazir_ms": 2512,
+        "aktarilan_KB": 2180,
+        "sayfa_ms": 150,
+        "uygulama_hazir_ms": 118,
+        "ort_hazir_ms": 1591,
         "baglanti": "4g",
         "baglanti_turu": null
       },
       "hiz_ms": {
-        "on_isleme": 1.2,
-        "uygulama_modeli": 0.1,
+        "on_isleme": 1,
+        "uygulama_modeli": 0.2,
         "derin": 0.5,
         "hesaplayan": "ort"
       },
@@ -117,10 +117,10 @@
     "gonderim_sayisi": 1,
     "gonderildikten_sonra_tekrar_acilinca": "teşekkür ekranı",
     "test_kapatilinca_adres": "",
-    "sure_sn": 75.2,
+    "sure_sn": 71.2,
     "kayit": {
-      "dosya_adi": "kullanici_testi_T-QRBAK6_20261128-1923.json",
-      "boyut_KB": 146.7,
+      "dosya_adi": "kullanici_testi_T-HKQVVW_20261129-1241.json",
+      "boyut_KB": 144.6,
       "apps_script_kabul": true,
       "rakam_cizimi": 20,
       "her_rakamdan_2": true,
@@ -129,27 +129,27 @@
       "rakam_dogruluk_%": 100.0,
       "duzeltme_kaydi": [
         null,
-        7
+        5
       ],
       "sayi_islem": [
         [
-          "2219",
-          "2219",
+          "7114",
+          "7114",
           true
         ],
         [
-          "91106",
-          "91106",
+          "82126",
+          "82126",
           true
         ],
         [
-          "88 + 847",
-          "88 + 847",
+          "14 + 107",
+          "14 + 107",
           true
         ],
         [
-          "9 × 35 − 81",
-          "9 × 35 − 81",
+          "8 × 21 − 36",
+          "8 × 21 − 36",
           true
         ]
       ],
@@ -200,15 +200,15 @@
       ],
       "acilis": {
         "service_worker_ile": false,
-        "aktarilan_KB": 2175,
-        "sayfa_ms": 163,
-        "uygulama_hazir_ms": 131,
-        "ort_hazir_ms": 2230,
+        "aktarilan_KB": 2180,
+        "sayfa_ms": 140,
+        "uygulama_hazir_ms": 111,
+        "ort_hazir_ms": 1775,
         "baglanti": "4g",
         "baglanti_turu": null
       },
       "hiz_ms": {
-        "on_isleme": 1.2,
+        "on_isleme": 1.1,
         "uygulama_modeli": 0.1,
         "derin": 0.5,
         "hesaplayan": "ort"
@@ -219,7 +219,7 @@
   "gonderilemezse": {
     "hata_ekrani": "Sonuç gönderilemedi",
     "yeniden_dene_var": true,
-    "indirilen_dosya": "kullanici_testi_T-BM93T2_20261128-1924.json",
+    "indirilen_dosya": "kullanici_testi_T-PHWT52_20261129-1242.json",
     "indirilen_sus_puani": 50,
     "atlanan_gorevler": {
       "acikla_bulundu": false,

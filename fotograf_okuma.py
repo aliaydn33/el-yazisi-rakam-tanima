@@ -22,6 +22,9 @@ Adimlar:
      buyukse araya bosluk konur (ayri sayilar).
   7) Her rakamin cizgi kalinligi uygulamadaki cizimlerle ayni orana getirilir (yuksekligin yaklasik %13'u),
      sonra ortak.py'deki MNIST bicimine getirme adimlari uygulanir ve ONNX modeliyle tahmin edilir.
+  8) (8. hafta) Yazi satirlari okunmaz: kullanici testi sirasinda yazi (cumle) olan bir fotografta harflerin de
+     rakam diye okundugu bildirildi. "Emin degil" parcasi gercek rakamlarda beklenenden cok fazla olan
+     satirlar yazi sayilir (yazi_satirlari). Bu satirlar sonuctaki metne girmez, uygulamada gri kutuyla gosterilir.
 
 Komut satirindan deneme: python fotograf_okuma.py fotograf.jpg
 """
@@ -39,6 +42,29 @@ HEDEF_KALINLIK = 0.13       # ortak.vuruslari_ciz: 200 piksellik cizimde 26 piks
 FLT_EPSILON = 1.1920928955078125e-07
 KOYU_ORAN = 0.0005          # en koyu %0,05: murekkebin kendisi (rakamlar fotografin cok kucuk bir kismi olabilir)
 ZAYIF_ORAN = 0.3            # cift esikte soluk kisimlarin ne kadar acik olabilecegi (defter cizgileri alinmasin)
+RAKAM_RET_ORANI = 0.12      # 8. hafta kullanici testinde gercek rakamlarin "emin degil" sayilma orani (%11,8)
+YAZI_ALFA = 0.01            # satirdaki "emin degil" sayisi rakamlarda bu olasiliktan az gorulecek kadar coksa yazi
+
+
+def yazi_satirlari(satirlar):
+    """8. hafta: fotograftaki yazi (harf) satirlari. satirlar: her satir icin [(emin_degil, yukseklik), ...].
+    Bir satirdaki n parcanin k tanesi "emin degil" ise, gercek rakamlardan olusan bir satirda k ya da daha fazla
+    "emin degil" cikma olasiligi (binom, p = RAKAM_RET_ORANI) YAZI_ALFA'dan kucukse satir yazi sayilir.
+    Yazi bulunan fotografta, parcalarinin hepsi yazinin yarisindan alcak olan 1-3 parcalik satirlar da (noktalama,
+    harf uzerindeki isaretler) yazi sayilir. Donus: her satir icin True/False."""
+    p = RAKAM_RET_ORANI
+    y = []
+    for s in satirlar:
+        n, k = len(s), sum(1 for e, _ in s if e)
+        terim, alt = (1 - p) ** n, 0.0           # P(K < k) = 1 - P(K >= k), terimler tek tek toplanir
+        for i in range(k):
+            alt += terim
+            terim *= (n - i) / (i + 1) * p / (1 - p)
+        y.append(n > 0 and 1 - alt < YAZI_ALFA)
+    if any(y):
+        hy = float(np.median([h for s, t in zip(satirlar, y) if t for _, h in s]))
+        y = [t or (0 < len(s) <= 3 and all(h < 0.5 * hy for _, h in s)) for s, t in zip(satirlar, y)]
+    return y
 
 
 def yarim_yukari(x):
@@ -279,7 +305,7 @@ class FotografOkuyucu:
 
     def gri_oku(self, gri, rgb=None):
         satirlar, x28 = gri_oku(gri, rgb)
-        sonuc = {"genislik": gri.shape[1], "yukseklik": gri.shape[0], "satirlar": [], "metin": ""}
+        sonuc = {"genislik": gri.shape[1], "yukseklik": gri.shape[0], "satirlar": [], "metin": "", "yazi_satiri": 0}
         if not x28:
             return sonuc
         z = self.skorlar(np.stack(x28))
@@ -300,7 +326,11 @@ class FotografOkuyucu:
                 onceki = k; sira += 1
             sonuc["satirlar"].append({"metin": metin, "rakamlar": rakamlar})
             metinler.append(metin)
-        sonuc["metin"] = "\n".join(metinler)
+        yazi = yazi_satirlari([[(r["emin_degil"], r["kutu"][3]) for r in s["rakamlar"]] for s in sonuc["satirlar"]])
+        for s, t in zip(sonuc["satirlar"], yazi):
+            s["yazi"] = t
+        sonuc["metin"] = "\n".join(m for m, t in zip(metinler, yazi) if not t)
+        sonuc["yazi_satiri"] = sum(yazi)
         return sonuc
 
 
@@ -312,4 +342,5 @@ if __name__ == "__main__":
     s = o.oku(open(sys.argv[1], "rb").read())
     print("Okunan:", s["metin"] or "(rakam bulunamadi)")
     for i, satir in enumerate(s["satirlar"], 1):
-        print(f"  satir {i}: " + ", ".join(f"{r['rakam']} (%{r['guven'] * 100:.0f})" for r in satir["rakamlar"]))
+        print(f"  satir {i}{' (yazi, okunmadi)' if satir['yazi'] else ''}: "
+              + ", ".join(f"{r['rakam']} (%{r['guven'] * 100:.0f})" for r in satir["rakamlar"]))

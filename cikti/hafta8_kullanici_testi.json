@@ -1,0 +1,253 @@
+{
+  "katilimci": 19,
+  "daha_once_katilmamis": 9,
+  "sus": {
+    "ortalama": 74.7,
+    "ss": 19.0,
+    "ga95": [
+      65.6,
+      83.9
+    ],
+    "medyan": 82.5,
+    "en_dusuk": 47.5,
+    "en_yuksek": 100.0,
+    "70_ve_ustu": 12,
+    "tek_yonlu_t_p_70_ustu": 0.146,
+    "madde_katkisi_ortalama_0_4": [
+      2.95,
+      2.53,
+      3.58,
+      2.26,
+      3.63,
+      2.74,
+      3.79,
+      2.53,
+      3.58,
+      2.32
+    ],
+    "cronbach_alfa": 0.74,
+    "H7_saglandi": true,
+    "her_maddeye_ayni_cevap": 4,
+    "onlar_olmadan": {
+      "n": 15,
+      "ortalama": 81.3,
+      "ss": 15.6,
+      "ga95": [
+        72.7,
+        90.0
+      ]
+    },
+    "talimata_gore": {
+      "1": {
+        "n": 13,
+        "ortalama": 72.1,
+        "her_maddeye_ayni": 4
+      },
+      "3": {
+        "n": 6,
+        "ortalama": 80.4,
+        "her_maddeye_ayni": 0
+      }
+    }
+  },
+  "gorevler": {
+    "rakam": {
+      "dogru": 352,
+      "toplam": 380,
+      "%": 92.6,
+      "ga95": [
+        89.5,
+        95.0
+      ]
+    },
+    "rakam_yanlis_ret": {
+      "dogru": 45,
+      "toplam": 380,
+      "%": 11.8,
+      "ga95": [
+        8.8,
+        15.5
+      ]
+    },
+    "sayi_islem": {
+      "dogru": 42,
+      "toplam": 76,
+      "%": 55.3,
+      "ga95": [
+        43.4,
+        66.7
+      ]
+    },
+    "sayi_islem_sonucu_yazan_haric": {
+      "dogru": 42,
+      "toplam": 72,
+      "%": 58.3,
+      "ga95": [
+        46.1,
+        69.8
+      ]
+    },
+    "sonucu_yazilan_islem": 4,
+    "sayi": {
+      "dogru": 27,
+      "toplam": 38,
+      "%": 71.1,
+      "ga95": [
+        54.1,
+        84.6
+      ]
+    },
+    "islem_sonucu_yazan_haric": {
+      "dogru": 15,
+      "toplam": 34,
+      "%": 44.1,
+      "ga95": [
+        27.2,
+        62.1
+      ]
+    },
+    "okuma_hatalari": {
+      "toplam": 30,
+      "az_sembol": 9,
+      "fazla_sembol": 2,
+      "yanlis_sembol": 19,
+      "isaretler_yanlis": 11
+    },
+    "rakam_degil_red": {
+      "dogru": 16,
+      "toplam": 38,
+      "%": 42.1,
+      "ga95": [
+        26.3,
+        59.2
+      ]
+    },
+    "acikla_bulundu": {
+      "dogru": 10,
+      "toplam": 19,
+      "%": 52.6,
+      "ga95": [
+        28.9,
+        75.6
+      ]
+    },
+    "fotograf_yapan": 0,
+    "fotograf_dogru": {
+      "dogru": 0,
+      "toplam": 0,
+      "%": null,
+      "ga95": [
+        NaN,
+        NaN
+      ]
+    },
+    "yanlis_tahmin": 28,
+    "duzeltilen": 3,
+    "test_suresi_dk_medyan": 4.7,
+    "rakam_basina_sn_medyan": 2.4
+  },
+  "cihazlar": {
+    "cihaz_turu": {
+      "telefon": 15,
+      "bilgisayar": 4
+    },
+    "isletim_sistemi": {
+      "iOS": 8,
+      "Android": 7,
+      "Windows": 4
+    },
+    "tarayici": {
+      "Chrome": 10,
+      "Safari": 8,
+      "Samsung Internet": 1
+    },
+    "uygulama_ici_tarayici": 0,
+    "giris": {
+      "touch": 14,
+      "mouse": 4,
+      "pen+touch": 1
+    },
+    "en_dar_ekran": 384
+  },
+  "hiz": {
+    "telefon_sayisi": 15,
+    "telefonda_model_ms_medyan_en_yavas": 1.0,
+    "telefonda_on_isleme_ms_en_yavas": 3.7,
+    "telefonda_toplam_ms_en_yavas": 4.7,
+    "telefonda_derin_ms_en_yavas": 3.9,
+    "yedek_hesaplayici_kullanan": 0,
+    "H3_saglandi": true
+  },
+  "ilk_acilis": {
+    "olculen": 16,
+    "medyan_ms": 1589.0,
+    "en_yavas_ms": 3634.0,
+    "ort_hazir_medyan_ms": 4840.5,
+    "3_sn_alti": 15,
+    "wifi_olculen": 3,
+    "wifi_en_yavas_ms": 2181.0
+  },
+  "yorum_sayisi": 3,
+  "model_karari": {
+    "katilimci": 9,
+    "cizim": 180,
+    "uygulamadaki_tahminle_ayni_%": 100.0,
+    "modeller": [
+      {
+        "model": "LeNet-5 benzeri CNN (uygulama)",
+        "dogruluk_%": 95.0,
+        "ga95": [
+          91.11,
+          98.33
+        ]
+      },
+      {
+        "model": "Derin CNN",
+        "dogruluk_%": 94.44,
+        "ga95": [
+          90.56,
+          98.33
+        ],
+        "dogruluk_a_%": 94.44,
+        "dogruluk_b_%": 95.0,
+        "fark_puan": -0.56,
+        "ga95_alt": -1.67,
+        "ga95_ust": 0.0,
+        "ga90_alt": -1.67,
+        "ga90_ust": 0.0,
+        "kume_sayisi": 9,
+        "cizim_sayisi": 180,
+        "p_kisi_duzeyi": 1.0,
+        "farkli_kisi_sayisi": 1,
+        "mcnemar_yalniz_a": 0,
+        "mcnemar_yalniz_b": 1,
+        "p_mcnemar": 1.0,
+        "p_holm": 1.0
+      },
+      {
+        "model": "İnce ayarlı LeNet",
+        "dogruluk_%": 96.11,
+        "ga95": [
+          92.78,
+          98.89
+        ],
+        "dogruluk_a_%": 96.11,
+        "dogruluk_b_%": 95.0,
+        "fark_puan": 1.11,
+        "ga95_alt": -1.11,
+        "ga95_ust": 3.33,
+        "ga90_alt": -0.56,
+        "ga90_ust": 2.78,
+        "kume_sayisi": 9,
+        "cizim_sayisi": 180,
+        "p_kisi_duzeyi": 0.6252687365631718,
+        "farkli_kisi_sayisi": 4,
+        "mcnemar_yalniz_a": 3,
+        "mcnemar_yalniz_b": 1,
+        "p_mcnemar": 0.625,
+        "p_holm": 1.0
+      }
+    ],
+    "secilen": "LeNet-5 benzeri CNN (uygulama)"
+  }
+}
