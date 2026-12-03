@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="simgeler/simge-192.png">
 <link rel="apple-touch-icon" href="simgeler/simge-180.png">
 <!--
-  El Yazısı Rakam Tanıma - uygulamanın 8. hafta sürümü (41.GRUP)
+  El Yazısı Rakam Tanıma - uygulamanın final sürümü, 9. hafta (41.GRUP)
   6. haftada eklenenler: model emin olmadığında "rakam değil" uyarısı ve "Açıkla" düğmesiyle Grad-CAM ısı haritası.
   7. haftada eklenenler:
     - Uygulama telefona kurulabilir (PWA): manifest.webmanifest ve sw.js (service worker). İlk açılıştan sonra
@@ -29,6 +29,10 @@
     - Testte görülen iki soruna düzeltme: sayı/işlem yazarken yan yana ve birbirine değen rakamlar tek sembol
       sayılıyordu, parmakla çizilen titrek + ve × rakam sanılıyordu (SayiOkuma.ayniSembol ve isaret). Fotoğrafta
       yazı (cümle) varsa harfler de rakam diye okunuyordu; yazı satırları artık okunmuyor (yaziSatirlari).
+  9. haftada değişenler (son düzeltmeler):
+    - "Rakam değil" kararı (H5): rakam modelinin yanına, çizimin rakam olup olmadığına bakan ayrı ve küçük bir model
+      (rakam dedektörü, 14_rakam_degil_dedektor.py) eklendi. Rakam modeli değişmedi. Karar: retKarari.
+    - "Açıkla" düğmesi tahminin hemen altına taşındı ve adı "Neden 7?" gibi tahmin edilen rakamı söylüyor (H6).
 
   Bu dosya bir şablondur. 7_uygulama_olustur.py, onnx/ klasöründeki modelleri aşağıdaki "model-verisi"
   bölümüne ekleyerek index.html dosyasını üretir. Tahmin kullanıcının tarayıcısında yapılır, çizim sunucuya
@@ -72,7 +76,7 @@
   .isi-aciklama.acik { display: block; }
   .ipucu { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
     color: #6B7280; font-size: .9rem; pointer-events: none; text-align: center; padding: 0 24px; }
-  .dugmeler { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px auto 0; max-width: 380px; }
+  .dugmeler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px auto 0; max-width: 380px; }
   button, select { font: inherit; font-size: .95rem; min-height: 44px; padding: 0 14px; border-radius: 10px;
     border: 1px solid var(--cizgi); background: var(--kart); color: var(--yazi); }
   button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -88,6 +92,11 @@
   #rakam.var { color: var(--vurgu); }
   .rakam p { margin: 0; font-size: .85rem; color: var(--ikincil); line-height: 1.5; }
   #guven { font-size: 1.05rem; color: var(--yazi); font-weight: 600; }
+  .neden { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 8px 12px; text-align: left; line-height: 1.3; }
+  .neden i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #DC2626 0%, #F59E0B 45%, #3B82F6 100%); }
+  .neden b { display: block; font-weight: 600; }
+  .neden small { display: block; font-size: .8rem; color: var(--ikincil); }
+  .neden[aria-pressed="true"] small { color: #E5E9F0; }
   .cubuklar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; align-items: end; height: 112px; }
   .cubuk { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
   .cubuk .kap { position: relative; flex: 1; width: 100%; }
@@ -136,7 +145,6 @@
   body.sayi-modu .tuval-kutu, body.sayi-modu .dugmeler { max-width: 640px; }
   body.sayi-modu .tuval-kutu::before { padding-top: 50%; }
   body.sayi-modu .izgara { grid-template-columns: 1fr; }
-  body.sayi-modu #acikla { display: none; }
   body.sayi-modu .dugmeler { grid-template-columns: 1fr 1fr; }
   body.sayi-modu #isi { opacity: 1; }
   .sayi-sonuc { display: none; }
@@ -238,7 +246,7 @@
   <header>
     <div>
       <h1>Rakam Tanıma</h1>
-      <p>El Yazısı Rakam Tanıma Projesi · 41.GRUP · 8. hafta sürümü</p>
+      <p>El Yazısı Rakam Tanıma Projesi · 41.GRUP · Final sürüm (9. hafta)</p>
     </div>
     <div class="ust-sag">
       <span id="cevrimdisi" class="etiket" hidden>İnternet yok</span>
@@ -272,7 +280,6 @@
       <div class="dugmeler">
         <button id="geriAl" disabled>Geri al</button>
         <button id="temizle" disabled>Temizle</button>
-        <button id="acikla" aria-pressed="false" disabled>Açıkla</button>
       </div>
       <p id="isiAciklama" class="isi-aciklama">Kırmızıya yaklaşan bölgeler, modelin bu tahmini yaparken en çok dikkate aldığı yerlerdir (Grad-CAM).</p>
     </section>
@@ -282,6 +289,8 @@
         <div id="rakam">?</div>
         <p><span id="guven">Çizim bekleniyor</span><br><span id="ikinci"></span></p>
       </div>
+      <button id="acikla" class="neden rakam-sonuc" aria-pressed="false" disabled><i aria-hidden="true"></i>
+        <span><b id="nedenBaslik">Neden bu tahmin?</b><small id="nedenAlt">Çizim yapınca modelin baktığı yerler gösterilir</small></span></button>
       <div class="cubuklar rakam-sonuc" id="cubuklar" role="img" aria-label="10 rakamın olasılıkları"></div>
       <div class="alt rakam-sonuc">
         <canvas id="onizleme" width="28" height="28" aria-label="Modelin gördüğü 28×28 görüntü"></canvas>
@@ -363,17 +372,19 @@
         <h3>Model</h3>
         <dl id="hakkindaModel"></dl>
         <p class="not">Ekibin 20 katılımcıdan topladığı 1.000 çizimde (eğitimde kullanılmadı) uygulama modelinin doğruluğu %96,0'dır.
-          Model emin olmadığında "Rakam olarak tanınamadı" uyarısı verir, "Açıkla" düğmesi Grad-CAM ısı haritasını gösterir.</p>
+          Çizim rakama benzemiyorsa (modelin güveni düşükse ya da rakam dedektörü "rakam değil" derse) "Rakam olarak tanınamadı" uyarısı
+          çıkar. Tahminin altındaki "Neden?" düğmesi Grad-CAM ısı haritasını gösterir.</p>
         <h3>Veri setleri</h3>
         <ul>
           <li><b>QMNIST</b> (eğitim): C. Yadav ve L. Bottou, NeurIPS 2019</li>
-          <li><b>Dokunmatik ekran rakamları</b> (ayar ve test): P. J. Corr vd., IMVIP 2017</li>
-          <li><b>EMNIST harfleri</b> ve <b>Quick, Draw!</b> ("rakam değil" testi): G. Cohen vd., IJCNN 2017; D. Ha ve D. Eck, ICLR 2018</li>
+          <li><b>Dokunmatik ekran rakamları</b> (ayar, test ve rakam dedektörü): P. J. Corr vd., IMVIP 2017</li>
+          <li><b>EMNIST harfleri</b> ve <b>Quick, Draw!</b> (rakam dedektörünün eğitimi ve "rakam değil" testi): G. Cohen vd., IJCNN 2017; D. Ha ve D. Eck, ICLR 2018</li>
           <li><b>Toplanan veri</b> (test): ekip, 20 katılımcı, aydınlatma metni onaylanarak</li>
         </ul>
         <h3>Kullanılan yöntemler</h3>
         <ul>
           <li>LeNet-5 benzeri CNN (Y. LeCun vd., 1998), 8 bit ONNX, onnxruntime-web</li>
+          <li>"Rakam değil" kararı: en olası rakamın olasılığına eşik (D. Hendrycks ve K. Gimpel, ICLR 2017) ve ikinci bir CNN (rakam dedektörü)</li>
           <li>Grad-CAM (R. R. Selvaraju vd., ICCV 2017)</li>
           <li>Fotoğraftan okuma: Otsu eşikleme (N. Otsu, 1979) ve bağlı bileşenler</li>
         </ul>
@@ -1305,11 +1316,11 @@ var FotografOkuma = (function () {
   var MODELLER = {}, SIRA = [], modelAdi = null;
   try {
     var ham = JSON.parse($("model-verisi").textContent);
-    SIRA = Object.keys(ham).sort(function (a, b) {          // once uygulama modeli, once 8 bit
+    SIRA = Object.keys(ham).filter(function (a) { return !ham[a].bilgi.yardimci; }).sort(function (a, b) {   // once uygulama modeli, once 8 bit
       var pa = (ham[a].bilgi.secilen ? 0 : 2) + (/int8/.test(a) ? 0 : 1), pb = (ham[b].bilgi.secilen ? 0 : 2) + (/int8/.test(b) ? 0 : 1);
       return pa - pb;
     });
-    SIRA.forEach(function (ad) {
+    Object.keys(ham).forEach(function (ad) {                 // yardimci modeller (rakam dedektoru) de yuklenir
       var ikili = atob(ham[ad].veri), bayt = new Uint8Array(ikili.length);
       for (var i = 0; i < ikili.length; i++) bayt[i] = ikili.charCodeAt(i);
       MODELLER[ad] = { bilgi: ham[ad].bilgi, bayt: bayt, js: null, ort: null };
@@ -1335,7 +1346,9 @@ var FotografOkuma = (function () {
       "<dt>Sayı biçimi</dt><dd>" + b.sayi_bicimi + "</dd>" +
       "<dt>Dosya boyutu</dt><dd>" + sayi(b.dosya_KB) + " KB</dd>" +
       "<dt>Dokunmatik test doğruluğu</dt><dd>%" + sayi(b["dokunmatik_test_%"], 2) + "</dd>" +
-      "<dt>MNIST test doğruluğu</dt><dd>%" + sayi(b["mnist_test_%"], 2) + "</dd>";
+      "<dt>MNIST test doğruluğu</dt><dd>%" + sayi(b["mnist_test_%"], 2) + "</dd>" +
+      (b.rakam_degil && b.rakam_degil.dedektor && MODELLER[b.rakam_degil.dedektor] ? "<dt>\"Rakam değil\" kararı</dt><dd>MSP + rakam dedektörü (" +
+        sayi(MODELLER[b.rakam_degil.dedektor].bilgi.dosya_KB) + " KB)</dd>" : "");
   }
 
   function jsModeli(ad) {
@@ -1414,8 +1427,18 @@ var FotografOkuma = (function () {
     var en = -Infinity, i, t = 0;
     for (i = 0; i < skor.length; i++) if (skor[i] > en) en = skor[i];
     for (i = 0; i < skor.length; i++) t += Math.exp(skor[i] - en);
-    var eminlik = rd.yontem === "msp" ? 1 / t : en + Math.log(t);
+    var eminlik = rd.yontem === "enerji" ? en + Math.log(t) : 1 / t;
     return eminlik < rd.esik;
+  }
+  // 9. hafta: karar iki parcalidir (14_rakam_degil_dedektor.py). Rakam modelinin en olasi rakama verdigi olasilik (MSP)
+  // esigin altindaysa ya da rakam dedektorunun "rakam degil" olasiligi esigin ustundeyse cizim reddedilir. Dedektor ayri
+  // ve kucuk bir modeldir, rakam modelini degistirmez. MSP zaten reddediyorsa dedektor calistirilmaz (sonuc ayni).
+  function retKarari(g28, skor, motor, ad) {
+    var rd = MODELLER[ad || modelAdi].bilgi.rakam_degil;
+    if (!rd) return Promise.resolve(false);
+    if (rakamDegilMi(skor, ad)) return Promise.resolve(true);
+    if (rd.yontem !== "msp+dedektor" || !MODELLER[rd.dedektor]) return Promise.resolve(false);
+    return modeliCalistir(g28, motor, rd.dedektor).then(function (d) { return softmax(d)[1] > rd.dedektor_esik; });
   }
   function softmax(s) {
     var en = -Infinity, top = 0, p = [], i;
@@ -1433,7 +1456,7 @@ var FotografOkuma = (function () {
   function sonucuGoster(p, sOn, sModel, motor, ret) {
     var cub = $("cubuklar").children, i;
     if (!p) {
-      $("rakam").textContent = "?"; $("rakam").className = ""; $("guven").textContent = "Çizim bekleniyor"; $("ikinci").textContent = "";
+      $("rakam").textContent = "?"; $("rakam").className = ""; $("guven").textContent = "Çizim bekleniyor"; $("ikinci").textContent = ""; nedenEtiketi(null);
       for (i = 0; i < 10; i++) { cub[i].className = "cubuk"; cub[i].children[0].textContent = ""; cub[i].children[1].firstChild.style.height = "0"; }
       $("sureOn").textContent = $("sureModel").textContent = $("sureToplam").textContent = $("hesaplayan").textContent = "-";
       return;
@@ -1456,6 +1479,20 @@ var FotografOkuma = (function () {
     $("cubuklar").setAttribute("aria-label", ret ? "Rakam olarak tanınamadı" : "En olası rakam " + en + ", güven yüzde " + Math.round(p[en] * 100));
     $("sureOn").textContent = ms(sOn); $("sureModel").textContent = ms(sModel); $("sureToplam").textContent = ms(sOn + sModel);
     $("hesaplayan").textContent = motor === "ort" ? "onnxruntime-web" : "Yedek hesaplayıcı";
+    nedenEtiketi(ret ? "ret" : en);
+  }
+  // 9. hafta: "Neden?" dugmesi tahminin hemen altinda, basligi tahmin edilen rakami soyler (H6)
+  var sonEtiket = null;
+  function nedenEtiketi(en) {
+    if (en !== undefined) sonEtiket = en;
+    var b = sonEtiket === null ? "Neden bu tahmin?" : sonEtiket === "ret" ? "Neden tanınamadı?" : "Neden " + sonEtiket + "?";
+    $("nedenBaslik").textContent = b;
+    $("nedenAlt").textContent = isiAcik ? "Isı haritasını gizlemek için tekrar basın" : sonEtiket === null ? "Çizim yapınca modelin baktığı yerler gösterilir"
+      : "Modelin çizimde baktığı yerleri göster";
+  }
+  function tuvalGorunsun() {      // telefonda tuval ekranin disinda kaldiysa isi haritasi gorunsun diye kaydirilir
+    var s = $("testSerit"), ust = s && !s.hidden ? Math.max(s.getBoundingClientRect().bottom, 0) + 8 : 8, k = tuval.getBoundingClientRect();
+    if (k.top < ust || k.bottom > window.innerHeight) window.scrollBy(0, k.top - ust);
   }
   var onz = $("onizleme").getContext("2d");
   function onizlemeCiz(g) {
@@ -1484,9 +1521,11 @@ var FotografOkuma = (function () {
       var t0 = performance.now(), a = OnIsleme.ayrintili(vuruslar), g = a.goruntu, t1 = performance.now();
       onizlemeCiz(g);
       is = modeliCalistir(g, motor).then(function (skor) {
-        var t2 = performance.now();
+        return retKarari(g, skor, motor).then(function (ret) { return [skor, ret]; });
+      }).then(function (sr) {
+        var skor = sr[0], ret = sr[1], t2 = performance.now();
         if (vuruslar.length && mod === "rakam") {
-          var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p)), ret = rakamDegilMi(skor);
+          var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p));
           sonucuGoster(p, t1 - t0, t2 - t1, motor, ret);
           if (isiAcik) isiHaritasiCiz(g, a.donusum, en);
           if (!sonTahmin || !sonTahmin.kaydedildi) {
@@ -1553,8 +1592,8 @@ var FotografOkuma = (function () {
     isiAcik = !isiAcik;
     this.setAttribute("aria-pressed", isiAcik ? "true" : "false");
     isiKatman.className = isiAcik ? "acik" : ""; $("isiAciklama").className = isiAcik ? "isi-aciklama acik" : "isi-aciklama";
-    if (!isiAcik) isiTemizle();
-    tahminIste();
+    if (!isiAcik) isiTemizle(); else tuvalGorunsun();
+    nedenEtiketi(); tahminIste();
   });
 
   // ---------- sayi / islem modu (IG-10) ----------
@@ -1567,8 +1606,10 @@ var FotografOkuma = (function () {
         if (is) { semboller.push({ tur: "isaret", deger: is, kutu: g.kutu }); return; }
         var x = OnIsleme.cizimden28(g.vuruslar);
         return modeliCalistir(x, motor).then(function (skor) {
-          var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p));
-          semboller.push({ tur: "rakam", deger: String(en), guven: p[en], supheli: rakamDegilMi(skor), kutu: g.kutu, goruntu: x });
+          return retKarari(x, skor, motor).then(function (supheli) {
+            var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p));
+            semboller.push({ tur: "rakam", deger: String(en), guven: p[en], supheli: supheli, kutu: g.kutu, goruntu: x });
+          });
         });
       });
     }, Promise.resolve()).then(function () {
@@ -1623,7 +1664,7 @@ var FotografOkuma = (function () {
     $("modRakam").setAttribute("aria-pressed", mod === "rakam" ? "true" : "false");
     $("modSayi").setAttribute("aria-pressed", mod === "sayi" ? "true" : "false");
     document.body.className = mod === "sayi" ? "sayi-modu" : "";
-    isiAcik = false; $("acikla").setAttribute("aria-pressed", "false"); isiKatman.className = ""; $("isiAciklama").className = "isi-aciklama";
+    isiAcik = false; $("acikla").setAttribute("aria-pressed", "false"); isiKatman.className = ""; $("isiAciklama").className = "isi-aciklama"; nedenEtiketi();
     vuruslar = []; aktif = null; sonGenislik = 0; duzeltSifirla(); isiTemizle(); sayiSonucunuGoster(null);
     boyutla();
   }
@@ -1631,7 +1672,7 @@ var FotografOkuma = (function () {
   $("modSayi").addEventListener("click", function () { modSec("sayi"); });
 
   // ---------- yanlis tahminin duzeltilmesi (IG-09) ----------
-  var SURUM = "8. hafta", YEREL = "rakam-tanima-duzeltmeler", sonTahmin = null, sonGiris = "", sunucu = null, testFotoKancasi = null;
+  var SURUM = "9. hafta", YEREL = "rakam-tanima-duzeltmeler", sonTahmin = null, sonGiris = "", sunucu = null, testFotoKancasi = null;
   for (var dr = 0; dr < 10; dr++) {
     var db = document.createElement("button"); db.textContent = dr; db.setAttribute("data-rakam", dr);
     db.setAttribute("aria-label", "Doğru rakam " + dr); $("duzeltRakamlar").appendChild(db);
@@ -1721,6 +1762,8 @@ var FotografOkuma = (function () {
   // k tanesi "emin degil" ise ve gercek rakamlarda bu kadar cok "emin degil" cikma olasiligi (binom, p = 0,12: kullanici
   // testinde rakamlarin "emin degil" sayilma orani) %1'den azsa satir yazidir. Yazi bulunan fotografta, parcalarinin
   // hepsi yazinin yarisindan alcak olan 1-3 parcalik satirlar da (noktalama, harf uzerindeki isaretler) yazi sayilir.
+  // 9. hafta: rakam dedektoruyle bu oran kullanici testinde %4,2'ye indi. p degistirilmedi: daha buyuk p, bir satirin
+  // yazi sayilmasi icin daha fazla "emin degil" parca ister, yani rakam satirlarinin yanlislikla atlanmasina karsi temkinlidir.
   var RAKAM_RET_ORANI = 0.12, YAZI_ALFA = 0.01;
   function yaziSatirlari(satirlar) {
     var p = RAKAM_RET_ORANI, y = satirlar.map(function (s) {
@@ -1736,9 +1779,13 @@ var FotografOkuma = (function () {
   }
   // gri goruntudeki rakamlari ayirip modelle okur (fotograf_okuma.py'deki FotografOkuyucu.gri_oku ile ayni cikti)
   function fotografiOku(gri, W, H, motor, rgba) {
-    var a = FotografOkuma.ayir(gri, W, H, rgba), skorlar = [];
+    var a = FotografOkuma.ayir(gri, W, H, rgba), skorlar = [], retler = [];
     return a.x28.reduce(function (z, x) {
-      return z.then(function () { return modeliCalistir(x, motor).then(function (s) { skorlar.push(s); }); });
+      return z.then(function () {
+        return modeliCalistir(x, motor).then(function (s) {
+          skorlar.push(s); return retKarari(x, s, motor).then(function (r) { retler.push(r); });
+        });
+      });
     }, Promise.resolve()).then(function () {
       var sonuc = { genislik: W, yukseklik: H, satirlar: [], metin: "", yazi_satiri: 0 }, sira = 0, metinler = [];
       a.satirlar.forEach(function (s) {
@@ -1747,7 +1794,7 @@ var FotografOkuma = (function () {
           var sk = skorlar[sira], p = softmax(sk), c = p.indexOf(Math.max.apply(null, p));
           if (onceki && k[0] - (onceki[0] + onceki[2]) > ref) metin += " ";
           metin += c;
-          rakamlar.push({ rakam: c, guven: p[c], emin_degil: rakamDegilMi(sk), kutu: k.slice(0, 4), goruntu: Array.prototype.slice.call(a.x28[sira]) });
+          rakamlar.push({ rakam: c, guven: p[c], emin_degil: retler[sira], kutu: k.slice(0, 4), goruntu: Array.prototype.slice.call(a.x28[sira]) });
           onceki = k; sira++;
         });
         sonuc.satirlar.push({ metin: metin, rakamlar: rakamlar }); metinler.push(metin);
@@ -1955,14 +2002,20 @@ var FotografOkuma = (function () {
       .then(function () { return sirali(100, function () { return modeliCalistir(g, motor, ad); }); })
       .then(function (s) {
         sonuc.model = istatistik(s);
+        var rd = MODELLER[ad].bilgi.rakam_degil, ded = rd && rd.dedektor && MODELLER[rd.dedektor] ? rd.dedektor : null;
+        if (!ded) return null;           // 9. hafta: "rakam degil" kararindaki dedektor de olculur
+        return sirali(10, function () { return modeliCalistir(g, motor, ded); })
+          .then(function () { return sirali(100, function () { return modeliCalistir(g, motor, ded); }); })
+          .then(function (s2) { sonuc.dedektor = istatistik(s2); });
+      }).then(function () {
         return modeliCalistir(g, motor, ad);
       }).then(function (skor) {
         var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p)), b = MODELLER[ad].bilgi;
-        var top = sonuc.on.ort + sonuc.model.ort;
+        var top = sonuc.on.ort + sonuc.model.ort + (sonuc.dedektor ? sonuc.dedektor.ort : 0);
         var satir = function (ad2, x) { return "<tr><td>" + ad2 + "</td><td>" + ms(x.ort) + "</td><td>" + ms(x.med) + "</td><td>" + ms(x.p95) + "</td></tr>"; };
         $("olcumSonucu").innerHTML =
           "<table><tr><th>100 tekrar</th><th>Ortalama</th><th>Medyan</th><th>En yavaş %5</th></tr>" +
-          satir("Ön işleme", sonuc.on) + satir("Model", sonuc.model) +
+          satir("Ön işleme", sonuc.on) + satir("Model", sonuc.model) + (sonuc.dedektor ? satir("Rakam dedektörü", sonuc.dedektor) : "") +
           "<tr><td><b>Toplam</b></td><td><b>" + ms(top) + "</b></td><td></td><td></td></tr></table>" +
           '<p class="not">' + b.model + ", " + (/int8/.test(ad) ? "8 bit" : "32 bit") + " · " + motorAdi(motor) +
           " · tahmin: " + en + " (%" + sayi(p[en] * 100) + ")</p>";
@@ -1974,6 +2027,8 @@ var FotografOkuma = (function () {
           "Hesaplama: " + motorAdi(motor),
           "Ön işleme (ms): ortalama " + sayi(sonuc.on.ort, 2) + ", medyan " + sayi(sonuc.on.med, 2) + ", en yavaş %5 " + sayi(sonuc.on.p95, 2),
           "Model (ms): ortalama " + sayi(sonuc.model.ort, 2) + ", medyan " + sayi(sonuc.model.med, 2) + ", en yavaş %5 " + sayi(sonuc.model.p95, 2),
+          sonuc.dedektor ? "Rakam dedektörü (ms): ortalama " + sayi(sonuc.dedektor.ort, 2) + ", medyan " + sayi(sonuc.dedektor.med, 2) +
+            ", en yavaş %5 " + sayi(sonuc.dedektor.p95, 2) : "Rakam dedektörü: yok",
           "Toplam (ms): ortalama " + sayi(top, 2),
           "onnxruntime-web ilk yükleme (sn): " + (ortYuklemeSuresi ? sayi(ortYuklemeSuresi / 1000, 2) : "-"),
           "Tarayıcı: " + navigator.userAgent,
@@ -2006,7 +2061,9 @@ var FotografOkuma = (function () {
     $("hakkindaModel").innerHTML = "<dt>Uygulama modeli</dt><dd>" + b.model + ", " + b.sayi_bicimi + "</dd>" +
       "<dt>Dosya boyutu</dt><dd>" + sayi(b.dosya_KB) + " KB</dd>" +
       "<dt>Dokunmatik test doğruluğu</dt><dd>%" + sayi(b["dokunmatik_test_%"], 2) + "</dd>" +
-      "<dt>MNIST test doğruluğu</dt><dd>%" + sayi(b["mnist_test_%"], 2) + "</dd>";
+      "<dt>MNIST test doğruluğu</dt><dd>%" + sayi(b["mnist_test_%"], 2) + "</dd>" +
+      (b.rakam_degil && b.rakam_degil.dedektor && MODELLER[b.rakam_degil.dedektor] ? "<dt>\"Rakam değil\" kararı</dt><dd>MSP + rakam dedektörü (" +
+        sayi(MODELLER[b.rakam_degil.dedektor].bilgi.dosya_KB) + " KB)</dd>" : "");
   })();
   baglantiDurumu(); yerelSayiGoster(); sunucuyuBul();
   var uygulamaHazirAni = performance.now();     // sayfa acilip cizime hazir oldugu an (sayfanin acilisindan itibaren ms)
@@ -2026,7 +2083,8 @@ var FotografOkuma = (function () {
     // Islem gorevine "sonucunu degil", ankete olumlu/olumsuz ifade uyarisi eklendi, fotograf gorevi tesvik edildi.
     // 3. talimat (28.11.2026): ilk 12 katilimcidan yalnizca 4'u Acikla dugmesini kendiliginden buldu (bulunabilirlik
     // olculmus oldu). Bundan sonra dugmenin adi verilir. Islem gorevinde isaretlerin de yazilmasi acikca istenir.
-    var TALIMAT = 3;
+    // 4. talimat (9. hafta): Acikla dugmesi tahminin altina tasindi ve adi "Neden 7?" gibi oldu; gorev metni buna uyduruldu.
+    var TALIMAT = 4;
     var SUS = [
       "Bu uygulamayı sıklıkla kullanmak isteyeceğimi düşünüyorum.",
       "Bu uygulamayı gereksiz bir şekilde karmaşık buldum.",
@@ -2172,7 +2230,7 @@ var FotografOkuma = (function () {
           "Rakam olmayan başka bir şey çizin.") + sayac(a.tur);
         n.textContent = "Uygulamanın ne dediğine bakın ve “Sonraki”ye basın.";
       } else if (a.tur === "acikla") {
-        g.innerHTML = "Bir rakam çizin ve tahminin nedenini görmek için tuvalin altındaki <b>Açıkla</b> düğmesine basın.";
+        g.innerHTML = "Bir rakam çizin ve tahminin nedenini görmek için tahminin altındaki <b>Neden?</b> düğmesine basın.";
         n.textContent = "Kırmızıya yaklaşan yerler, modelin tahmin yaparken en çok dikkate aldığı bölgelerdir.";
         $("testAtla").textContent = "Atla"; $("testAtla").hidden = false;
       } else {
@@ -2202,7 +2260,7 @@ var FotografOkuma = (function () {
       return !!fotoSonuc && /\d/.test($("testYazilan").value);
     }
     function durumKontrol() { if (durum && !durum.bitti) $("testSonraki").disabled = !hazirMi(); }
-    function tuvaliTemizle() { vuruslar = []; aktif = null; duzeltSifirla(); isiAcik = false; $("acikla").setAttribute("aria-pressed", "false"); isiKatman.className = ""; $("isiAciklama").className = "isi-aciklama"; isiTemizle(); yenidenCiz(); }
+    function tuvaliTemizle() { vuruslar = []; aktif = null; duzeltSifirla(); isiAcik = false; $("acikla").setAttribute("aria-pressed", "false"); isiKatman.className = ""; $("isiAciklama").className = "isi-aciklama"; nedenEtiketi(); isiTemizle(); yenidenCiz(); }
     function ilerle(kayit) {
       kayit.sure_ms = Math.round(performance.now() - adimBas); kayit.temizle = temizle; kayit.geri_al = geriAl;
       durum.sonuclar.push(kayit); durum.sira++; sakla();
@@ -2218,8 +2276,10 @@ var FotografOkuma = (function () {
       if (a.tur === "rakam" || a.tur === "rakamdegil" || a.tur === "acikla") {
         var g = OnIsleme.cizimden28(cizim), duzeltme = sonTahmin && sonTahmin.kaydedildi ? sonTahmin.dogru : null;
         modeliCalistir(g, motor).then(function (skor) {
-          var p = softmax(skor), en = p.indexOf(Math.max.apply(null, p));
-          kayit.model = modelAdi; kayit.hesaplayan = motor; kayit.tahmin = en; kayit.guven = dort(p[en]); kayit.rakam_degil = rakamDegilMi(skor);
+          return retKarari(g, skor, motor).then(function (ret) { return [skor, ret]; });
+        }).then(function (sr) {
+          var skor = sr[0], p = softmax(skor), en = p.indexOf(Math.max.apply(null, p));
+          kayit.model = modelAdi; kayit.hesaplayan = motor; kayit.tahmin = en; kayit.guven = dort(p[en]); kayit.rakam_degil = sr[1];
           kayit.duzeltme = duzeltme; kayit.goruntu = Array.prototype.slice.call(g); kayit.vuruslar = vurusKopya(cizim);
           if (a.tur === "acikla") kayit.bulundu = true;
           ilerle(kayit);
@@ -2323,6 +2383,13 @@ var FotografOkuma = (function () {
         .then(function () { return olc(100, function () { return modeliCalistir(g, motor, uyg); }); })
         .then(function (s) {
           h.uygulama_modeli_ms = ozet(s); h.uygulama_modeli = uyg;
+          var rd = MODELLER[uyg].bilgi.rakam_degil, ded = rd && rd.dedektor && MODELLER[rd.dedektor] ? rd.dedektor : null;
+          if (!ded) return null;
+          return olc(10, function () { return modeliCalistir(g, motor, ded); })
+            .then(function () { return olc(100, function () { return modeliCalistir(g, motor, ded); }); })
+            .then(function (s3) { h.dedektor_ms = ozet(s3); });
+        })
+        .then(function () {
           if (!derin) return null;
           return olc(10, function () { return modeliCalistir(g, motor, derin); })
             .then(function () { return olc(100, function () { return modeliCalistir(g, motor, derin); }); })
@@ -2440,7 +2507,10 @@ var FotografOkuma = (function () {
     skorlar: function (g28, motor, ad) { return modeliCalistir(g28, motor, ad).then(function (s) { return Array.prototype.slice.call(s); }); },
     ortDurum: function () { return ortDurum; },
     gradcam: function (g28, ad) { var s = gradcamHesapla(g28, undefined, ad); return s ? { cam: Array.prototype.slice.call(s.cam), sinif: s.sinif } : null; },
-    rakamDegil: function (skor, ad) { return rakamDegilMi(skor, ad); },
+    rakamDegil: function (skor, ad) { return rakamDegilMi(skor, ad); },          // yalnizca MSP kismi
+    retKarari: function (g28, motor, ad) {                                         // MSP + rakam dedektoru
+      return modeliCalistir(g28, motor, ad).then(function (s) { return retKarari(g28, s, motor, ad); });
+    },
     sayiOku: function (v, motor) {
       return sayiOku(v, motor || etkinMotor()).then(function (r) {
         return { metin: r.metin, sonuc: r.sonuc, hata: r.hata,

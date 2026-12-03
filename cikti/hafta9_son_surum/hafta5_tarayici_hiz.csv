@@ -1,0 +1,17 @@
+﻿islemci_yavaslatma,model_dosyasi,hesaplama,on_isleme_ort_ms,model_ort_ms,model_medyan_ms,model_p95_ms,toplam_ort_ms
+1,secilen_int8.onnx,onnxruntime-web,1.28,0.16,0.1,0.3,0.38
+1,secilen_int8.onnx,yedek hesaplayici,1.27,2.13,1.7,3.1,1.88
+1,secilen.onnx,onnxruntime-web,1.48,0.08,0.1,0.2,0.14
+1,secilen.onnx,yedek hesaplayici,1.22,1.68,1.5,1.7,1.61
+1,derin_int8.onnx,onnxruntime-web,1.22,0.6,0.5,0.9,0.15
+1,derin_int8.onnx,yedek hesaplayici,1.24,31.4,30.6,33.9,1.78
+1,derin.onnx,onnxruntime-web,1.32,0.97,0.7,1.4,0.22
+1,derin.onnx,yedek hesaplayici,1.29,31.1,29.7,36.0,1.58
+4,secilen_int8.onnx,onnxruntime-web,5.14,0.55,0.4,1.1,0.56
+4,secilen_int8.onnx,yedek hesaplayici,4.99,7.22,6.7,7.5,6.76
+4,secilen.onnx,onnxruntime-web,5.38,0.28,0.2,0.8,0.52
+4,secilen.onnx,yedek hesaplayici,5.02,6.02,6.0,6.7,6.74
+4,derin_int8.onnx,onnxruntime-web,5.41,2.77,2.6,4.3,0.54
+4,derin_int8.onnx,yedek hesaplayici,6.5,130.4,127.1,154.3,8.29
+4,derin.onnx,onnxruntime-web,4.54,2.65,2.6,3.3,0.53
+4,derin.onnx,yedek hesaplayici,4.78,127.0,123.3,156.2,6.63

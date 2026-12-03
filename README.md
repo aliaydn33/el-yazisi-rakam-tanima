@@ -2,11 +2,11 @@
 
 Fırat Üniversitesi Bilgisayar Mühendisliği, Bilgisayar Mühendisliği Tasarımı dersi projesi. **41.GRUP:** Eray Yolcu, Ali Aydın, Metehan Borlukçu.
 
-Ekrana parmakla, kalemle ya da fareyle çizilen rakamları tarayıcıda gerçek zamanlı olarak tanıyan bir web uygulaması geliştiriyoruz. Projenin temel mühendislik problemi şu: Taranmış kâğıt görüntüleriyle (MNIST) eğitilen modeller, ekrana çizilen rakamlarda aynı başarıyı gösteremiyor. Literatürde buna veri dağılımı kayması deniyor.
+Ekrana parmakla, kalemle ya da fareyle çizilen rakamları tarayıcıda gerçek zamanlı olarak tanıyan bir web uygulaması geliştirdik. Projenin temel mühendislik problemi şu: Taranmış kâğıt görüntüleriyle (MNIST) eğitilen modeller, ekrana çizilen rakamlarda aynı başarıyı gösteremiyor. Literatürde buna veri dağılımı kayması deniyor.
 
 **Uygulama:** https://aliaydn33.github.io/el-yazisi-rakam-tanima/ (çizdiğiniz rakamı tarayıcıda tanır, sunucuya bir şey gönderilmez)
 
-## Durum (8. hafta sonu)
+## Durum (proje sonu)
 
 | Hafta | İş | Durum |
 |---|---|---|
@@ -18,13 +18,15 @@ Ekrana parmakla, kalemle ya da fareyle çizilen rakamları tarayıcıda gerçek 
 | 6 | "Rakam değil" uyarısı, Grad-CAM | Tamamlandı |
 | 7 | FastAPI sunucu, telefona kurulum (PWA), sayı ve işlem okuma, fotoğraftan okuma, düzeltme kaydı ve ince ayar | Tamamlandı |
 | 8 | Kullanıcı testi (SUS), istatistiksel karşılaştırma | Tamamlandı |
-| 9 | Final, demo | Planlandı |
+| 9 | Son düzeltmeler: rakam dedektörü ("rakam değil" uyarısı), "Neden?" düğmesi, son sürümün denetimi; final raporu | Tamamlandı |
 
-**Şu anki uygulama modeli:** LeNet-5 benzeri CNN (61.706 parametre, veri artırma yok, QMNIST ile eğitildi). Uygulamada 8 bit (int8) ONNX sürümü kullanılıyor: 77 KB, dokunmatik testte %97,47 (32 bit sürümde %97,48).
+**Uygulama modeli:** LeNet-5 benzeri CNN (61.706 parametre, veri artırma yok, QMNIST ile eğitildi). Uygulamada 8 bit (int8) ONNX sürümü kullanılıyor: 77 KB, dokunmatik testte %97,47 (32 bit sürümde %97,48). Yanında rakam olmayan çizimleri ayıran ikinci bir model var (rakam dedektörü, 74 KB). Kullanıcı testindeki gerçek çizimlerde rakam olmayanların %89,5'ini reddediyor, gerçek rakamların %4,2'sini yanlışlıkla reddediyor (6. haftadaki uyarıyla %42,1 ve %11,8).
 
-**Kullanıcı testi (19 katılımcı, kendi cihazlarında):** ortalama SUS 74,7. Tek rakamların %92,6'sı doğru tahmin edildi, en yavaş telefonda tahmin 4,7 ms sürdü. Sayı ve işlem okuma gerçek yazılarda zayıf kaldı (sayılar %71, işlemler %44). Testten sonra yan yana yazılan sembollerin birleşmesi düzeltildi (işlemler %71) ve fotoğraftaki yazı satırları artık rakam diye okunmuyor.
+**Kullanıcı testi (19 katılımcı, kendi cihazlarında):** ortalama SUS 74,7. Tek rakamların %92,6'sı doğru tahmin edildi, en yavaş telefonda tahmin 4,7 ms sürdü. Sayı ve işlem okuma gerçek yazılarda zayıf kaldı (sayılar %71, işlemler %44). Testten sonra yan yana yazılan sembollerin birleşmesi düzeltildi (işlemler %71) ve fotoğraftaki yazı satırları artık rakam diye okunmuyor. "Açıkla" düğmesini adı söylenmeden 13 katılımcıdan 5'i bulabildi. Düğme 9. haftada tahminin altına taşındı ve adı "Neden 7?" gibi tahmini söylüyor.
 
 **Ekibin topladığı veri (20 katılımcı, 1.000 çizim, eğitimde kullanılmadı):** uygulama modeli %96,0 (%95 güven aralığı 94,6-97,1), derin CNN %97,6 (96,5-98,5). Uygulama modelinin hatalarının yarısı alt ucu sola kıvrılan 9'larda.
+
+**Hedeflerin son durumu:** H2, H3, H4, H6 ve H7 sağlandı. H5 ("rakam değil") büyük ölçüde sağlandı: harflerde ve kullanıcı testinde hedefin üstünde, eğitimde görülmemiş bazı Quick, Draw! kategorilerinde %70-78. H1 (MNIST'te %99,3) derin CNN'de sağlandı (%99,32), uygulama modeli %99,02. E1 (sayıların %90'ı) hazırlanan örneklerde %89,5 ile sağlanmadı. Ayrıntılar final raporunda.
 
 | Ölçüt (5 tohum ortalaması) | LeNet-5 benzeri CNN | Derin CNN | MLP |
 |---|---|---|---|
@@ -50,12 +52,13 @@ fotograf_okuma.py         7. hafta: fotoğraftan okumanın Python karşılığı
 11_ince_ayar.py           7. hafta: kullanıcı düzeltmeleriyle modelin ince ayarı
 12_kullanici_testi.py     8. hafta: kullanıcı testinin (SUS) analizi ve yeni kişilerle model kararı
 13_istatistiksel_karsilastirma.py  8. hafta: modellerin kişi düzeyinde istatistiksel karşılaştırması
+14_rakam_degil_dedektor.py         9. hafta: "rakam değil" kararı için rakam dedektörü
 model_yapisi.py           Modeller (MLP, LeNet-5 benzeri CNN, Derin CNN), eğitim ve veri artırma
 ortak.py                  Ön işleme (MNIST biçimine getirme, vuruşları görüntüye çevirme)
 index.html                Uygulama: çizim, canlı tahmin, 10 rakamın olasılıkları, hız testi, kullanıcı testi (?test)
 uygulama_sablon.html      index.html'in kaynağı (modeller eklenmeden önceki hali)
 manifest.webmanifest, sw.js, simgeler/   Telefona kurulum ve internetsiz açılma (PWA)
-onnx/                     Uygulamada kullanılan ONNX modelleri
+onnx/                     Uygulamada kullanılan ONNX modelleri (rakam modelleri ve rakam dedektörü)
 veri_toplama.html         Veri toplama sayfası (aydınlatma metni, 50 rakam)
 apps_script/              Veri toplama sayfasının Google Apps Script sürümü (çizimler Drive'a kaydedilir)
 cizim.html                4. haftanın çizim ekranı (tahmin olmadan)

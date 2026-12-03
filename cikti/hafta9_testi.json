@@ -1,0 +1,101 @@
+{
+ "motor": "ort",
+ "rakam_degil_karari": {
+  "Dokunmatik test (600)": {
+   "ornek": 600,
+   "python_ret_%": 2.5,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  },
+  "Toplanan veri (1.000)": {
+   "ornek": 1000,
+   "python_ret_%": 3.1,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  },
+  "EMNIST harfleri (300)": {
+   "ornek": 300,
+   "python_ret_%": 81.7,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  },
+  "Quick, Draw! (300)": {
+   "ornek": 300,
+   "python_ret_%": 81.3,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  },
+  "Kullanıcı testi rakamları": {
+   "ornek": 380,
+   "python_ret_%": 4.2,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  },
+  "Kullanıcı testi rakam olmayanları": {
+   "ornek": 38,
+   "python_ret_%": 89.5,
+   "ort_ayni_karar_%": 100.0,
+   "js_ayni_karar_%": 100.0
+  }
+ },
+ "sure_ms_medyan": {
+  "islemci_1x": {
+   "model": 0.1,
+   "dedektor": 0.1,
+   "model_ve_karar": 0.2
+  },
+  "islemci_4x": {
+   "model": 0.6,
+   "dedektor": 0.6,
+   "model_ve_karar": 1.1
+  }
+ },
+ "neden_dugmesi": {
+  "telefon_360": {
+   "baslik": "Neden 7?",
+   "tahmin": "7",
+   "kaydirmadan_gorunuyor": true,
+   "tahminin_altinda": true,
+   "boyut": [
+    294,
+    54
+   ],
+   "en_az_44": true,
+   "baslikta_rakam_var": true,
+   "etkin": true,
+   "basinca_isi_haritasi": true,
+   "basinca_tuvalin_ustu_gorunuyor": true
+  },
+  "telefon_412": {
+   "baslik": "Neden 7?",
+   "tahmin": "7",
+   "kaydirmadan_gorunuyor": true,
+   "tahminin_altinda": true,
+   "boyut": [
+    346,
+    54
+   ],
+   "en_az_44": true,
+   "baslikta_rakam_var": true,
+   "etkin": true,
+   "basinca_isi_haritasi": true,
+   "basinca_tuvalin_ustu_gorunuyor": true
+  },
+  "bilgisayar_1280": {
+   "baslik": "Neden 7?",
+   "tahmin": "7",
+   "kaydirmadan_gorunuyor": true,
+   "tahminin_altinda": true,
+   "boyut": [
+    284,
+    71
+   ],
+   "en_az_44": true,
+   "baslikta_rakam_var": true,
+   "etkin": true,
+   "basinca_isi_haritasi": true,
+   "basinca_tuvalin_ustu_gorunuyor": true
+  }
+ },
+ "sayfa_hatalari": []
+}

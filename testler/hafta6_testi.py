@@ -63,7 +63,8 @@ def main():
             o = ort.InferenceSession(os.path.join("onnx", dosya), providers=["CPUExecutionProvider"])
             z = o.run(None, {"giris": xr.astype(np.float32)[:, None] / 255})[0]
             m = z.max(1)
-            e = 1 / np.exp(z - m[:, None]).sum(1) if rd["yontem"] == "msp" else m + np.log(np.exp(z - m[:, None]).sum(1))
+            # 9. haftadan sonra yontem "msp+dedektor"; burada kararin MSP kismi karsilastirilir (dedektor: hafta9_testi.py)
+            e = m + np.log(np.exp(z - m[:, None]).sum(1)) if rd["yontem"] == "enerji" else 1 / np.exp(z - m[:, None]).sum(1)
             py_ret = e < rd["esik"]
             skor = sayfa.evaluate(SIRAYLA, [xr.reshape(len(xr), -1).tolist(), motor, dosya])
             js_ret = np.array(sayfa.evaluate("([s, a]) => s.map(x => Uygulama.rakamDegil(x, a))", [skor, dosya]))

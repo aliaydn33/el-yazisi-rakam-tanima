@@ -42,7 +42,8 @@ HEDEF_KALINLIK = 0.13       # ortak.vuruslari_ciz: 200 piksellik cizimde 26 piks
 FLT_EPSILON = 1.1920928955078125e-07
 KOYU_ORAN = 0.0005          # en koyu %0,05: murekkebin kendisi (rakamlar fotografin cok kucuk bir kismi olabilir)
 ZAYIF_ORAN = 0.3            # cift esikte soluk kisimlarin ne kadar acik olabilecegi (defter cizgileri alinmasin)
-RAKAM_RET_ORANI = 0.12      # 8. hafta kullanici testinde gercek rakamlarin "emin degil" sayilma orani (%11,8)
+RAKAM_RET_ORANI = 0.12      # 8. hafta kullanici testinde gercek rakamlarin "emin degil" sayilma orani (%11,8). 9. haftada
+                            # rakam dedektoruyle bu oran %4,2'ye indi; deger temkinli oldugu icin degistirilmedi
 YAZI_ALFA = 0.01            # satirdaki "emin degil" sayisi rakamlarda bu olasiliktan az gorulecek kadar coksa yazi
 
 
@@ -282,10 +283,27 @@ class FotografOkuyucu:
         self.oturum = ort.InferenceSession(model_yolu, providers=["CPUExecutionProvider"])
         self.giris = self.oturum.get_inputs()[0].name
         self.rakam_degil = rakam_degil
+        self.dedektor = None
+        if rakam_degil and rakam_degil.get("yontem") == "msp+dedektor":     # 9. hafta: rakam dedektoru
+            self.dedektor = ort.InferenceSession(os.path.join(os.path.dirname(model_yolu), rakam_degil["dedektor"]),
+                                                 providers=["CPUExecutionProvider"])
 
     def skorlar(self, x28):
         x = np.asarray(x28, np.float32).reshape(-1, 1, 28, 28) / 255
         return self.oturum.run(None, {self.giris: x})[0]
+
+    def ret_karari(self, x28, msp):
+        """uygulamadaki retKarari ile ayni: MSP esigin altindaysa ya da dedektorun "rakam degil" olasiligi esigin
+        ustundeyse reddedilir."""
+        rd = self.rakam_degil
+        if not rd or rd.get("yontem") == "enerji":
+            return np.zeros(len(msp), bool)
+        r = msp < rd["esik"]
+        if self.dedektor is not None:
+            x = np.asarray(x28, np.float32).reshape(-1, 1, 28, 28) / 255
+            d = self.dedektor.run(None, {self.dedektor.get_inputs()[0].name: x})[0]
+            e = np.exp(d - d.max(1, keepdims=True)); r = r | (e[:, 1] / e.sum(1) > rd["dedektor_esik"])
+        return r
 
     def oku(self, bayt):
         """bayt: fotograf dosyasinin icerigi (JPEG, PNG...). Donus: sozluk (JSON'a cevrilebilir)."""
@@ -310,14 +328,14 @@ class FotografOkuyucu:
             return sonuc
         z = self.skorlar(np.stack(x28))
         p = np.exp(z - z.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
+        ret = self.ret_karari(np.stack(x28), p.max(1))
         sira, metinler = 0, []
         for s in satirlar:
             ref = float(np.median([k[3] for k in s["kutular"]]))
             rakamlar, metin, onceki = [], "", None
             for k in s["kutular"]:
                 pi = p[sira]; c = int(pi.argmax())
-                emin_degil = bool(self.rakam_degil and self.rakam_degil["yontem"] == "msp"
-                                  and pi.max() < self.rakam_degil["esik"])
+                emin_degil = bool(ret[sira])
                 if onceki is not None and k[0] - (onceki[0] + onceki[2]) > ref:
                     metin += " "
                 metin += str(c)

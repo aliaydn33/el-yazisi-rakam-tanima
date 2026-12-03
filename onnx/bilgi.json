@@ -11,9 +11,12 @@
     "secilen": true,
     "egitim": "Normal eğitim",
     "rakam_degil": {
-      "yontem": "msp",
-      "esik": 0.9624,
-      "dogrulama_yanlis_ret": 0.05
+      "yontem": "msp+dedektor",
+      "esik": 0.607781,
+      "dedektor": "dedektor_int8.onnx",
+      "dedektor_esik": 0.32978,
+      "dogrulama_yanlis_ret": 0.02,
+      "msp_tek_basina": 0.01
     }
   },
   "secilen_int8.onnx": {
@@ -28,9 +31,12 @@
     "secilen": true,
     "egitim": "Normal eğitim",
     "rakam_degil": {
-      "yontem": "msp",
-      "esik": 0.9616,
-      "dogrulama_yanlis_ret": 0.05
+      "yontem": "msp+dedektor",
+      "esik": 0.613514,
+      "dedektor": "dedektor_int8.onnx",
+      "dedektor_esik": 0.32978,
+      "dogrulama_yanlis_ret": 0.02,
+      "msp_tek_basina": 0.01
     }
   },
   "derin.onnx": {
@@ -44,9 +50,12 @@
     "pytorch_ile_ayni_%": 100.0,
     "secilen": false,
     "rakam_degil": {
-      "yontem": "msp",
-      "esik": 0.9787,
-      "dogrulama_yanlis_ret": 0.05
+      "yontem": "msp+dedektor",
+      "esik": 0.717704,
+      "dedektor": "dedektor_int8.onnx",
+      "dedektor_esik": 0.32922,
+      "dogrulama_yanlis_ret": 0.02,
+      "msp_tek_basina": 0.01
     }
   },
   "derin_int8.onnx": {
@@ -60,9 +69,21 @@
     "pytorch_ile_ayni_%": 99.98,
     "secilen": false,
     "rakam_degil": {
-      "yontem": "msp",
-      "esik": 0.9798,
-      "dogrulama_yanlis_ret": 0.05
+      "yontem": "msp+dedektor",
+      "esik": 0.71587,
+      "dedektor": "dedektor_int8.onnx",
+      "dedektor_esik": 0.32922,
+      "dogrulama_yanlis_ret": 0.02,
+      "msp_tek_basina": 0.01
     }
+  },
+  "dedektor_int8.onnx": {
+    "model": "Rakam dedektörü (LeNet-5 benzeri, 2 çıkış)",
+    "kisa_ad": "dedektor",
+    "yardimci": true,
+    "parametre": 61026,
+    "sayi_bicimi": "8 bit (int8)",
+    "dosya_KB": 74.3,
+    "tohum": 42
   }
 }

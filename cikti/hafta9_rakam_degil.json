@@ -1,0 +1,42 @@
+{
+ "uygulama_tohumu": 42,
+ "msp_esik": 0.613513708114624,
+ "dedektor_esik": 0.3297802805900574,
+ "dedektor_KB": 74.3,
+ "dogrulama_hedefi": {
+  "msp_tek_basina": 0.01,
+  "toplam": 0.02
+ },
+ "sure_dk": 13.2,
+ "kullanici_testi": {
+  "kisi": 19,
+  "rakam": 380,
+  "rakam_olmayan": 38,
+  "once": {
+   "rakam_olmayan_ret_%": 42.1,
+   "ga": [
+    31.6,
+    52.6
+   ],
+   "rakam_yanlis_ret_%": 11.8,
+   "ga_yanlis_ret": [
+    8.7,
+    15.3
+   ]
+  },
+  "simdi": {
+   "rakam_olmayan_ret_%": 89.5,
+   "ga": [
+    78.9,
+    97.4
+   ],
+   "rakam_yanlis_ret_%": 4.2,
+   "ga_yanlis_ret": [
+    1.8,
+    6.8
+   ],
+   "kabul_edilenlerde_dogruluk_%": 93.68
+  },
+  "reddedilmeyen_rakam_olmayanlar": 4
+ }
+}

@@ -15,6 +15,8 @@ Denenenler:
      Adresde kimlik olmadigi icin sonuc dosya olarak indirilir; dosya Kod.gs kurallarina gore denetlenir.
   6) 360, 412, 768 ve 1280 piksel genislikte yatay kaydirma, dugme boyutu ve renk kontrasti (hafta8_testi.py ile
      ayni olcumler)
+  7) 9. hafta: "rakam degil" karari (MSP + rakam dedektoru) Python ile ayni mi (hafta9_testi.py'deki ornekler,
+     onnxruntime-web ve yedek hesaplayici)
 Firefox'ta pencere 500 pikselden dar olamadigi icin 360 ve 412 piksel, sayfanin ayni adresten acilan bir cerceve
 (iframe) icinde gosterilmesiyle denenir; sayfa icin ekran genisligi cercevenin genisligidir.
 
@@ -266,6 +268,20 @@ def fotograf(d, motor):
     return {"fotograf": len(fotolar), "python_ile_ayni": int(ayni), "tam_dogru": int(dogru)}
 
 
+def rakam_degil(d):
+    import importlib
+    h9 = importlib.import_module("hafta9_testi")
+    sonuc = {}
+    for ad, x in h9.ornekler([]).items():
+        py = h9.python_karari(x)
+        for m in ("ort", "js"):
+            js = np.array(bekle_js(d, "const r = []; for (const g of a[0]) r.push(await Uygulama.retKarari(g, a[1])); return r;",
+                                   x.reshape(len(x), -1).tolist(), m))
+            sonuc.setdefault(ad, {"ornek": int(len(x)), "python_ret_%": round(100 * float(py.mean()), 1)})
+            sonuc[ad][f"{m}_ayni_karar_%"] = round(100 * float((js == py).mean()), 2)
+    return sonuc
+
+
 def akis(d, adres, indirme, gen, yuk, dokunma, rakamlar, foto, ekran_klasoru, ad):
     """Bir katilimcinin testi bastan sona yapmasi (sonuc dosya olarak indirilir)."""
     sf = Sayfa(d, adres)
@@ -394,6 +410,7 @@ def main():
         sonuc["tek_rakam"] = tek_rakam(d, motor); print("tek rakam", sonuc["tek_rakam"], flush=True)
         sonuc["sayi_islem"] = sayi_islem(d, motor); print("sayi ve islem", sonuc["sayi_islem"]["tam_dogru"], flush=True)
         sonuc["fotograf"] = fotograf(d, motor); print("fotograf", sonuc["fotograf"], flush=True)
+        sonuc["rakam_degil"] = rakam_degil(d); print("rakam degil", sonuc["rakam_degil"], flush=True)
         for ad, gen, yuk, dokunma in (("bilgisayar", 1280, 900, False), ("telefon_boyutu", 412, 900, True)):
             t0 = time.perf_counter()
             try:

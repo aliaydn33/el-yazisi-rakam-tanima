@@ -1,0 +1,403 @@
+{
+  "ortam": "Otomatik test: Chromium (Playwright), uygulama ve sunucu ayni bilgisayarda",
+  "akis_telefon": {
+    "hatalar": [],
+    "onaysiz_baslanamiyor": true,
+    "gorev_sayisi": 28,
+    "yeniden_yuklenince_sira": 7,
+    "eksik_anketle_gonderilemiyor": true,
+    "gonderim_sayisi": 1,
+    "gonderildikten_sonra_tekrar_acilinca": "teşekkür ekranı",
+    "test_kapatilinca_adres": "",
+    "sure_sn": 137.9,
+    "kayit": {
+      "dosya_adi": "kullanici_testi_T-XPT6ZU_20261203-1639.json",
+      "boyut_KB": 146.3,
+      "apps_script_kabul": true,
+      "rakam_cizimi": 20,
+      "her_rakamdan_2": true,
+      "goruntu_784": true,
+      "vurus_var": true,
+      "rakam_dogruluk_%": 100.0,
+      "duzeltme_kaydi": [
+        null,
+        8
+      ],
+      "sayi_islem": [
+        [
+          "3268",
+          "3268",
+          true
+        ],
+        [
+          "96220",
+          "96220",
+          true
+        ],
+        [
+          "64 + 531",
+          "64 + 531",
+          true
+        ],
+        [
+          "4 × 12 − 28",
+          "4 × 12 − 28",
+          true
+        ]
+      ],
+      "rakam_degil": [
+        [
+          0,
+          true
+        ],
+        [
+          4,
+          true
+        ]
+      ],
+      "acikla_bulundu": true,
+      "fotograf": {
+        "okunan": "3068\n9162",
+        "yazilan": "30689162",
+        "dogru": true,
+        "beklenen": "30689162"
+      },
+      "sus": [
+        4,
+        2,
+        5,
+        1,
+        4,
+        2,
+        5,
+        1,
+        4,
+        2
+      ],
+      "sus_puani": 85,
+      "sus_puani_dogru": true,
+      "yorum": "Deneme yorumu",
+      "onceki_katilim": "hayir",
+      "cihaz": {
+        "cihaz_turu": "telefon",
+        "isletim_sistemi": "Android",
+        "tarayici": "Chrome",
+        "ekran": [
+          412,
+          839
+        ]
+      },
+      "giris_turleri": [
+        "touch"
+      ],
+      "acilis": {
+        "service_worker_ile": false,
+        "aktarilan_KB": 2285,
+        "sayfa_ms": 167,
+        "uygulama_hazir_ms": 138,
+        "ort_hazir_ms": 1827,
+        "baglanti": "4g",
+        "baglanti_turu": null
+      },
+      "hiz_ms": {
+        "on_isleme": 1.3,
+        "uygulama_modeli": 0.1,
+        "derin": 0.6,
+        "hesaplayan": "ort"
+      },
+      "kayitta_kisisel_alan_yok": true
+    }
+  },
+  "akis_bilgisayar": {
+    "hatalar": [],
+    "onaysiz_baslanamiyor": true,
+    "gorev_sayisi": 28,
+    "yeniden_yuklenince_sira": 7,
+    "eksik_anketle_gonderilemiyor": true,
+    "gonderim_sayisi": 1,
+    "gonderildikten_sonra_tekrar_acilinca": "teşekkür ekranı",
+    "test_kapatilinca_adres": "",
+    "sure_sn": 68.3,
+    "kayit": {
+      "dosya_adi": "kullanici_testi_T-SQGZGE_20261203-1641.json",
+      "boyut_KB": 140.5,
+      "apps_script_kabul": true,
+      "rakam_cizimi": 20,
+      "her_rakamdan_2": true,
+      "goruntu_784": true,
+      "vurus_var": true,
+      "rakam_dogruluk_%": 100.0,
+      "duzeltme_kaydi": [
+        null,
+        0
+      ],
+      "sayi_islem": [
+        [
+          "7220",
+          "7220",
+          true
+        ],
+        [
+          "71743",
+          "71743",
+          true
+        ],
+        [
+          "91 + 113",
+          "91 + 113",
+          true
+        ],
+        [
+          "6 × 51 − 78",
+          "6 × 51 − 78",
+          true
+        ]
+      ],
+      "rakam_degil": [
+        [
+          0,
+          true
+        ],
+        [
+          4,
+          true
+        ]
+      ],
+      "acikla_bulundu": true,
+      "fotograf": {
+        "okunan": "3068\n9162",
+        "yazilan": "30689162",
+        "dogru": true,
+        "beklenen": "30689162"
+      },
+      "sus": [
+        4,
+        2,
+        5,
+        1,
+        4,
+        2,
+        5,
+        1,
+        4,
+        2
+      ],
+      "sus_puani": 85,
+      "sus_puani_dogru": true,
+      "yorum": "Deneme yorumu",
+      "onceki_katilim": "hayir",
+      "cihaz": {
+        "cihaz_turu": "bilgisayar",
+        "isletim_sistemi": "Linux",
+        "tarayici": "Chrome",
+        "ekran": [
+          1280,
+          900
+        ]
+      },
+      "giris_turleri": [
+        "mouse"
+      ],
+      "acilis": {
+        "service_worker_ile": false,
+        "aktarilan_KB": 2285,
+        "sayfa_ms": 172,
+        "uygulama_hazir_ms": 137,
+        "ort_hazir_ms": 2158,
+        "baglanti": "4g",
+        "baglanti_turu": null
+      },
+      "hiz_ms": {
+        "on_isleme": 1.4,
+        "uygulama_modeli": 0.2,
+        "derin": 0.6,
+        "hesaplayan": "ort"
+      },
+      "kayitta_kisisel_alan_yok": true
+    }
+  },
+  "gonderilemezse": {
+    "hata_ekrani": "Sonuç gönderilemedi",
+    "yeniden_dene_var": true,
+    "indirilen_dosya": "kullanici_testi_T-GALYY6_20261203-1642.json",
+    "indirilen_sus_puani": 50,
+    "atlanan_gorevler": {
+      "acikla_bulundu": false,
+      "foto_atlandi": true
+    }
+  },
+  "erisilebilirlik": {
+    "360": {
+      "rakam": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 14,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 84,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "sayi": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 13,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 66,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 4.83
+      },
+      "test_onay": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 19,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 95,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_gorev": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 16,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 89,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_anket": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 66,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 170,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "dil": "tr"
+    },
+    "412": {
+      "rakam": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 14,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 84,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "sayi": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 13,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 66,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 4.83
+      },
+      "test_onay": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 19,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 95,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_gorev": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 16,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 89,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_anket": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 66,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 170,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "dil": "tr"
+    },
+    "768": {
+      "rakam": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 14,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 84,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "sayi": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 13,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 66,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 4.83
+      },
+      "test_onay": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 19,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 95,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_gorev": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 16,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 89,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_anket": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 66,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 170,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "dil": "tr"
+    },
+    "1280": {
+      "rakam": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 14,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 84,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "sayi": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 13,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 66,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 4.83
+      },
+      "test_onay": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 19,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 95,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_gorev": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 16,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 89,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "test_anket": {
+        "yatay_kaydirma": false,
+        "dugme_sayisi": 66,
+        "kucuk_dugmeler": [],
+        "metin_sayisi": 170,
+        "dusuk_kontrast": [],
+        "en_dusuk_kontrast": 3.11
+      },
+      "dil": "tr"
+    }
+  }
+}
