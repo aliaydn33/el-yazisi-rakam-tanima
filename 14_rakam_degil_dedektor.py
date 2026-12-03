@@ -25,8 +25,8 @@ Yontem (sonuclara bakmadan once belirlendi):
                       haric), ayni harflerin yeniden cizilmis halleri ve 16 Quick, Draw! kategorisi ("pencil" tek bir
                       cizgi olarak cizildiginde 1 rakamindan ayirt edilemedigi icin cikarildi); %20'si dogrulama
   Esikler dokunmatik dogrulama kisilerinin diger yarisinda (25 kisi) secilir.
-  Veri kaynaklari: 6. haftadaki Quick, Draw! dosyalari (storage.googleapis.com) ekibin calisma ortamindan
-  indirilemedigi icin rakam olmayan veri GitHub'daki kopyalardan hazirlanir (rakam_olmayanlar_h9):
+  Veri kaynaklari: rakam olmayan veri GitHub'daki acik kopyalardan hazirlanir (rakam_olmayanlar_h9). Adresler belirli
+  bir commit'e sabitlenmistir, dosyalarin SHA-256 ozetleri denetlenir:
     EMNIST harfleri: NIST'in yayimladigi dosyalarin aynisi (github.com/ivarreukers/emnist-letters). 6. haftadaki 300
                      ornekle karsilastirildi: goruntuler ayni, 300 ornegin 293'u piksel piksel ayni, kalan 7'sinde on
                      islemedeki kucuk sayisal farklar var (en fazla 9/255).
